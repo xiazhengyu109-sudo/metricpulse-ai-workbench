@@ -2,6 +2,7 @@ import type {
   AdditiveResult,
   AnomalyPoint,
   AnomalyStatus,
+  AnomalyTriggerReason,
   KitagawaResult,
   LmdiResult,
 } from './types';
@@ -26,9 +27,10 @@ function stdPop(arr: number[]): number {
 }
 
 /**
- * 1:1 TypeScript mirror of Python `engine_reference.detect_anomalies`.
- * Requires BOTH statistical deviation (|Z| >= zThreshold) AND meaningful deviation
- * from the rolling baseline median (prevents post-incident rebound false positives).
+ * Dual-track anomaly detector:
+ *  Track 1 (Dynamic): Rolling 4-period median + MAD robust Z-score + baseline magnitude gate.
+ *  Track 2 (Static Redline, optional): Hard business thresholds to prevent Baseline Poisoning
+ *          during multi-period crises (e.g., Olist 2018-03 delay rate >= 10% or ROI <= 4.0).
  */
 export function detectAnomalies(
   periods: string[],
@@ -38,12 +40,18 @@ export function detectAnomalies(
     relThreshold?: number;
     absThreshold?: number | null;
     window?: number;
+    enableStaticRedline?: boolean;
+    staticHigh?: number | null;
+    staticLow?: number | null;
   } = {}
 ): AnomalyPoint[] {
   const zThreshold = opts.zThreshold ?? 2.2;
   const relThreshold = opts.relThreshold ?? 0.12;
   const absThreshold = opts.absThreshold ?? null;
   const win = opts.window ?? 4;
+  const enableStatic = opts.enableStaticRedline ?? false;
+  const staticHigh = opts.staticHigh ?? null;
+  const staticLow = opts.staticLow ?? null;
 
   return periods.map((p, i) => {
     const v = values[i];
@@ -75,9 +83,23 @@ export function detectAnomalies(
     const baselineMagHit =
       absThreshold !== null ? baselineAbs >= absThreshold : baselineRel >= relThreshold;
 
+    const zHit = i >= 2 && Math.abs(zScore) >= zThreshold && baselineMagHit;
+    const staticHighHit = enableStatic && staticHigh !== null && v >= staticHigh;
+    const staticLowHit = enableStatic && staticLow !== null && v <= staticLow;
+    const staticHit = staticHighHit || staticLowHit;
+
     let status: AnomalyStatus = 'NORMAL';
-    if (i >= 2 && Math.abs(zScore) >= zThreshold && baselineMagHit) {
+    let triggerReason: AnomalyTriggerReason = 'NONE';
+
+    if (zHit && staticHit) {
+      status = staticHighHit ? 'ANOMALY_HIGH' : staticLowHit ? 'ANOMALY_LOW' : zScore > 0 ? 'ANOMALY_HIGH' : 'ANOMALY_LOW';
+      triggerReason = 'BOTH';
+    } else if (zHit) {
       status = zScore > 0 ? 'ANOMALY_HIGH' : 'ANOMALY_LOW';
+      triggerReason = 'Z_SCORE';
+    } else if (staticHit) {
+      status = staticHighHit ? 'ANOMALY_HIGH' : 'ANOMALY_LOW';
+      triggerReason = 'STATIC_REDLINE';
     }
 
     return {
@@ -89,6 +111,7 @@ export function detectAnomalies(
       baseline_median: roundTo(baselineMedian, 4),
       z_score: roundTo(zScore, 2),
       status,
+      trigger_reason: triggerReason,
     };
   });
 }

@@ -1,8 +1,9 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import {
   Activity,
   BookOpen,
   Database,
+  ExternalLink,
   FlaskConical,
   Settings2,
   ShieldCheck,
@@ -26,12 +27,14 @@ import {
   getOlistAnomalySeries,
   inferCsvSchema,
   parseCsvText,
+  type AnomalyRuleMeta,
 } from './engine/datasetEngine';
 import {
   buildMarkdownMemo,
   PRESET_PROMPTS,
   routeConstrainedIntent,
   runAgentDiagnosis,
+  type IntentRouteResult,
   type PresetPrompt,
 } from './engine/agentOrchestrator';
 import { AnomalyRadarView } from './components/AnomalyRadarView';
@@ -44,6 +47,9 @@ import {
   LlmSettingsModal,
   MetricDictionaryDrawer,
 } from './components/Overlays';
+
+const REPO_URL = 'https://github.com/xiazhengyu109-sudo/metricpulse-ai-workbench';
+const PORTFOLIO_1_URL = 'https://xiazhengyu109-sudo.github.io/olist-experience-governance/';
 
 const domesticRows = domesticRowsRaw as DomesticRow[];
 const olistBundle = olistBundleRaw as OlistCompactBundle;
@@ -72,12 +78,11 @@ export function App() {
   const [activeTab, setActiveTab] = useState<'workbench' | 'eval' | 'reconcile'>('workbench');
   const [datasetMode, setDatasetMode] = useState<DatasetMode>('domestic');
 
-  // Domestic & Olist active controls
   const [selectedPeriod, setSelectedPeriod] = useState<string>('2025-W23');
   const [focusMetric, setFocusMetric] = useState<string>('pay_cvr');
   const [zThreshold, setZThreshold] = useState<number>(2.2);
+  const [enableStaticRedline, setEnableStaticRedline] = useState<boolean>(true);
 
-  // Custom CSV state
   const [customFileName, setCustomFileName] = useState<string>('sample_store_weekly.csv');
   const [customHeaders, setCustomHeaders] = useState<string[]>([]);
   const [customNumericCols, setCustomNumericCols] = useState<string[]>([]);
@@ -88,11 +93,11 @@ export function App() {
     dimCol: 'region',
   });
 
-  // Agent & Overlays state
   const [question, setQuestion] = useState<string>(PRESET_PROMPTS[3].question);
   const [diagLoading, setDiagLoading] = useState(false);
   const [diagError, setDiagError] = useState<string | null>(null);
   const [diagOutput, setDiagOutput] = useState<AgentDiagnosisOutput | null>(null);
+  const skipNextAutoEffectRef = useRef(false);
 
   const [dictOpen, setDictOpen] = useState(false);
   const [dictMetricKey, setDictMetricKey] = useState<string | null>(null);
@@ -153,19 +158,25 @@ export function App() {
     }
   };
 
-  // Compute live deterministic time-series + fact ledger
-  const { periods, anomalyPoints, ledger } = useMemo(() => {
+  const { periods, anomalyPoints, ruleMeta, ledger } = useMemo(() => {
     if (datasetMode === 'domestic') {
       const mKey = (['gmv', 'net_contrib_profit', 'pay_cvr', 'roi'].includes(focusMetric)
         ? focusMetric
         : 'gmv') as 'gmv' | 'net_contrib_profit' | 'pay_cvr' | 'roi';
-      const { weekly, points } = getDomesticAnomalySeries(domesticRows, mKey, zThreshold);
+      const { weekly, points, ruleMeta: rm } = getDomesticAnomalySeries(
+        domesticRows,
+        mKey,
+        zThreshold,
+        enableStaticRedline
+      );
       const pList = weekly.map((w) => w.week);
-      const safeP = pList.includes(selectedPeriod) && pList.indexOf(selectedPeriod) > 0 ? selectedPeriod : '2025-W23';
+      const safeP =
+        pList.includes(selectedPeriod) && pList.indexOf(selectedPeriod) > 0 ? selectedPeriod : '2025-W23';
       return {
         periods: pList,
         anomalyPoints: points,
-        ledger: diagnoseDomesticWeek(domesticRows, safeP, mKey, zThreshold),
+        ruleMeta: rm as AnomalyRuleMeta | null,
+        ledger: diagnoseDomesticWeek(domesticRows, safeP, mKey, zThreshold, enableStaticRedline),
       };
     }
 
@@ -173,35 +184,50 @@ export function App() {
       const mKey = (['bad_rate_pct', 'delay_rate_pct', 'avg_score'].includes(focusMetric)
         ? focusMetric
         : 'bad_rate_pct') as 'bad_rate_pct' | 'delay_rate_pct' | 'avg_score';
-      const { monthly, points } = getOlistAnomalySeries(olistBundle, mKey, zThreshold);
+      const { monthly, points, ruleMeta: rm } = getOlistAnomalySeries(
+        olistBundle,
+        mKey,
+        zThreshold,
+        enableStaticRedline
+      );
       const pList = monthly.map((m) => m.order_month);
-      const safeP = pList.includes(selectedPeriod) && pList.indexOf(selectedPeriod) > 0 ? selectedPeriod : '2018-03';
+      const safeP =
+        pList.includes(selectedPeriod) && pList.indexOf(selectedPeriod) > 0 ? selectedPeriod : '2018-03';
       return {
         periods: pList,
         anomalyPoints: points,
-        ledger: diagnoseOlistMonth(olistBundle, safeP, zThreshold),
+        ruleMeta: rm as AnomalyRuleMeta | null,
+        ledger: diagnoseOlistMonth(olistBundle, safeP, zThreshold, enableStaticRedline),
       };
     }
 
-    // Custom CSV fallback
     const rows = customRows.length > 0 ? customRows : parseCsvText(SAMPLE_CUSTOM_CSV).rows;
-    const schema = customRows.length > 0 ? customSchema : { dateCol: 'week', metricCol: 'gmv', dimCol: 'region' };
+    const schema =
+      customRows.length > 0 ? customSchema : { dateCol: 'week', metricCol: 'gmv', dimCol: 'region' };
     const { periods: pList, points } = getCustomCsvAnomalySeries(rows, schema, zThreshold);
     const safeP = pList.includes(selectedPeriod) ? selectedPeriod : pList[pList.length - 1];
     return {
       periods: pList,
       anomalyPoints: points,
+      ruleMeta: null as AnomalyRuleMeta | null,
       ledger: diagnoseCustomCsvPeriod(customFileName, rows, schema, safeP, zThreshold),
     };
-  }, [datasetMode, focusMetric, zThreshold, selectedPeriod, customRows, customSchema, customFileName]);
+  }, [datasetMode, focusMetric, zThreshold, enableStaticRedline, selectedPeriod, customRows, customSchema, customFileName]);
 
-  // Execute constrained 5-step Agent diagnosis
   const executeDiagnosis = async (
     qOverride?: string,
     targetLedger = ledger,
-    routeMatchedBy = '当前选中周期'
+    routeOverride?: IntentRouteResult,
+    isUserSubmittedCustomQuery = false
   ) => {
     const q = (qOverride ?? question).trim() || `请诊断 ${targetLedger.period} 的核心指标异动。`;
+    const route: IntentRouteResult = routeOverride ?? {
+      period: targetLedger.period,
+      focusMetric,
+      matchedBy: '自动同步当前聚焦周期',
+      outOfScope: false,
+      lookupMetric: null,
+    };
     setDiagLoading(true);
     setDiagError(null);
     try {
@@ -209,7 +235,8 @@ export function App() {
         datasetMode,
         question: q,
         ledger: targetLedger,
-        routeMatchedBy,
+        route,
+        isUserSubmittedCustomQuery,
         llmConfig,
       });
       setDiagOutput(res);
@@ -220,18 +247,34 @@ export function App() {
     }
   };
 
-  // Auto-refresh zero-latency diagnosis when period/metric/dataset changes (in snapshot/rule mode)
   useEffect(() => {
+    if (skipNextAutoEffectRef.current) {
+      skipNextAutoEffectRef.current = false;
+      return;
+    }
     if (llmConfig.mode === 'snapshot') {
-      void executeDiagnosis(question, ledger, '自动同步当前聚焦周期');
+      void executeDiagnosis(question, ledger, undefined, false);
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [datasetMode, selectedPeriod, focusMetric, customFileName, customSchema]);
+  }, [datasetMode, selectedPeriod, focusMetric, enableStaticRedline, customFileName, customSchema]);
 
   const handleSubmitQuestion = () => {
-    const routed = routeConstrainedIntent(question, datasetMode, periods, selectedPeriod, focusMetric);
+    const routed = routeConstrainedIntent(
+      question,
+      datasetMode,
+      periods,
+      selectedPeriod,
+      focusMetric,
+      customHeaders
+    );
+    if (routed.outOfScope) {
+      void executeDiagnosis(question, ledger, routed, true);
+      return;
+    }
+
     let nextLedger = ledger;
     if (routed.period !== selectedPeriod || routed.focusMetric !== focusMetric) {
+      skipNextAutoEffectRef.current = true;
       setSelectedPeriod(routed.period);
       setFocusMetric(routed.focusMetric);
       if (datasetMode === 'domestic') {
@@ -239,16 +282,27 @@ export function App() {
           domesticRows,
           routed.period,
           routed.focusMetric as 'gmv' | 'net_contrib_profit' | 'pay_cvr' | 'roi',
-          zThreshold
+          zThreshold,
+          enableStaticRedline
         );
       } else if (datasetMode === 'olist') {
-        nextLedger = diagnoseOlistMonth(olistBundle, routed.period, zThreshold);
+        nextLedger = diagnoseOlistMonth(olistBundle, routed.period, zThreshold, enableStaticRedline);
+      } else {
+        const rows = customRows.length > 0 ? customRows : parseCsvText(SAMPLE_CUSTOM_CSV).rows;
+        nextLedger = diagnoseCustomCsvPeriod(customFileName, rows, customSchema, routed.period, zThreshold);
       }
     }
-    void executeDiagnosis(question, nextLedger, routed.matchedBy);
+    void executeDiagnosis(question, nextLedger, routed, true);
   };
 
   const handleSelectPreset = (preset: PresetPrompt) => {
+    const willChange =
+      preset.dataset !== datasetMode ||
+      preset.period !== selectedPeriod ||
+      preset.focusMetric !== focusMetric;
+    if (willChange) {
+      skipNextAutoEffectRef.current = true;
+    }
     if (preset.dataset !== datasetMode) {
       setDatasetMode(preset.dataset);
     }
@@ -261,10 +315,22 @@ export function App() {
             domesticRows,
             preset.period,
             preset.focusMetric as 'gmv' | 'net_contrib_profit' | 'pay_cvr' | 'roi',
-            zThreshold
+            zThreshold,
+            enableStaticRedline
           )
-        : diagnoseOlistMonth(olistBundle, preset.period, zThreshold);
-    void executeDiagnosis(preset.question, nextLedger, `预设场景直达 (${preset.label})`);
+        : diagnoseOlistMonth(olistBundle, preset.period, zThreshold, enableStaticRedline);
+    void executeDiagnosis(
+      preset.question,
+      nextLedger,
+      {
+        period: preset.period,
+        focusMetric: preset.focusMetric,
+        matchedBy: `预设场景直达 (${preset.label})`,
+        outOfScope: false,
+        lookupMetric: null,
+      },
+      false
+    );
   };
 
   const handleExportMarkdown = () => {
@@ -285,11 +351,11 @@ export function App() {
       <header className="sticky top-0 z-30 bg-white/95 backdrop-blur border-b border-[#E4E1DA] no-print">
         <div className="max-w-[1440px] mx-auto px-4 sm:px-6 py-3 flex flex-wrap items-center justify-between gap-3">
           <div className="flex items-center gap-3">
-            <div className="w-8 h-8 rounded bg-[#141517] text-[#FAF9F6] flex items-center justify-center font-editorial font-bold text-base">
+            <div className="w-8 h-8 rounded bg-[#141517] text-[#FAF9F6] flex items-center justify-center font-editorial font-bold text-base shrink-0">
               M
             </div>
             <div>
-              <div className="flex items-center gap-2">
+              <div className="flex flex-wrap items-center gap-2">
                 <h1 className="font-editorial text-lg font-bold tracking-tight text-[#141517]">
                   MetricPulse AI
                 </h1>
@@ -298,12 +364,12 @@ export function App() {
                 </span>
               </div>
               <p className="text-[11px] text-[#5A606B]">
-                算术交给确定性引擎（0.00 误差）· 大模型仅作路由与叙事 · 防幻觉反核校验
+                算术交给确定性引擎（0.00 误差）· 大模型仅作受限叙事 · 同量纲防幻觉反核校验
               </p>
             </div>
           </div>
 
-          {/* Right Controls: Dataset Switcher + Dictionary + LLM Mode */}
+          {/* Right Controls: Dataset Switcher + Dictionary + LLM Mode + Verifiable Links */}
           <div className="flex flex-wrap items-center gap-2">
             <div className="inline-flex rounded border border-[#D6D3CB] overflow-hidden text-xs bg-[#FAF9F6]">
               {(
@@ -354,15 +420,25 @@ export function App() {
                   : '本地代理模式'}
               </span>
             </button>
+
+            <a
+              href={REPO_URL}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="px-2.5 py-1.5 text-xs font-medium rounded border border-[#D6D3CB] bg-white hover:bg-[#F3F1EC] text-[#141517] inline-flex items-center gap-1"
+            >
+              GitHub 源码
+              <ExternalLink className="w-3 h-3 text-[#5A606B]" />
+            </a>
           </div>
         </div>
 
         {/* Primary Navigation Tabs */}
-        <div className="max-w-[1440px] mx-auto px-4 sm:px-6 flex items-center gap-6 text-xs border-t border-[#ECEAE4]">
+        <div className="max-w-[1440px] mx-auto px-4 sm:px-6 flex items-center gap-5 text-xs border-t border-[#ECEAE4] overflow-x-auto">
           {[
             { id: 'workbench' as const, icon: Activity, label: '异动雷达与可控诊断工作台' },
-            { id: 'eval' as const, icon: FlaskConical, label: '20 题真实 DeepSeek Eval 实验室 (97.6% vs 75.7%)' },
-            { id: 'reconcile' as const, icon: Database, label: 'SQL Server 0 误差对账与诚实边界声明' },
+            { id: 'eval' as const, icon: FlaskConical, label: '20 题 POC 对照 Eval 实验室 (97.6% vs 75.7%)' },
+            { id: 'reconcile' as const, icon: Database, label: 'SQL Server 0 误差对账与诚实边界' },
           ].map((t) => {
             const active = activeTab === t.id;
             return (
@@ -370,7 +446,7 @@ export function App() {
                 key={t.id}
                 type="button"
                 onClick={() => setActiveTab(t.id)}
-                className={`py-2.5 flex items-center gap-1.5 border-b-2 font-semibold transition-colors cursor-pointer ${
+                className={`py-2.5 flex items-center gap-1.5 border-b-2 font-semibold transition-colors cursor-pointer whitespace-nowrap ${
                   active
                     ? 'border-[#141517] text-[#141517]'
                     : 'border-transparent text-[#5A606B] hover:text-[#141517]'
@@ -400,6 +476,9 @@ export function App() {
               onSelectMetric={setFocusMetric}
               zThreshold={zThreshold}
               onChangeZ={setZThreshold}
+              enableStaticRedline={enableStaticRedline}
+              onToggleStaticRedline={setEnableStaticRedline}
+              ruleMeta={ruleMeta}
               anomalyPoints={anomalyPoints}
               ledger={ledger}
               onOpenMetricDoc={(k) => {
@@ -445,20 +524,47 @@ export function App() {
         {activeTab === 'reconcile' && <ReconciliationAndSpecView />}
       </main>
 
-      {/* Subtle Editorial Footer */}
+      {/* Editorial Footer with Verifiable Source Links */}
       <footer className="border-t border-[#E4E1DA] bg-white py-3 px-4 text-[11px] text-[#5A606B] no-print">
         <div className="max-w-[1440px] mx-auto flex flex-wrap items-center justify-between gap-2">
           <div className="flex items-center gap-1.5">
-            <ShieldCheck className="w-3.5 h-3.5 text-[#0F766E]" />
+            <ShieldCheck className="w-3.5 h-3.5 text-[#0F766E] shrink-0" />
             <span>
-              MetricPulse AI · 杭州商业分析 / AI 数据分析作品集 2（场景 A 为可控评测沙盒，场景 B 为真实 Olist 9.9 万单 SSMS 0 误差交叉验证）
+              MetricPulse AI · 杭州商业分析 / AI 数据分析作品集 2（场景 A 为可控评测沙盒，场景 B 为真实 Olist 9.9 万单 SSMS 0 误差验证）
             </span>
           </div>
-          <span className="font-mono-num">Vitest 11/11 Parity · SSMS 12/12 0.00 Diff · DeepSeek Eval 40 Real Calls</span>
+          <div className="flex flex-wrap items-center gap-3 font-mono-num">
+            <a
+              href={REPO_URL}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="text-[#1D4ED8] hover:underline inline-flex items-center gap-0.5"
+            >
+              GitHub 源码与单测
+              <ExternalLink className="w-3 h-3" />
+            </a>
+            <a
+              href={`${REPO_URL}/blob/main/docs/01_prd_and_architecture.md`}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="text-[#1D4ED8] hover:underline inline-flex items-center gap-0.5"
+            >
+              PRD 设计说明
+              <ExternalLink className="w-3 h-3" />
+            </a>
+            <a
+              href={PORTFOLIO_1_URL}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="text-[#0F766E] hover:underline inline-flex items-center gap-0.5"
+            >
+              作品 1 Olist 主页
+              <ExternalLink className="w-3 h-3" />
+            </a>
+          </div>
         </div>
       </footer>
 
-      {/* Overlays */}
       <MetricDictionaryDrawer
         open={dictOpen}
         activeMetricKey={dictMetricKey}

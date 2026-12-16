@@ -7,11 +7,17 @@ import {
   diagnoseCustomCsvPeriod,
   diagnoseDomesticWeek,
   diagnoseOlistMonth,
+  getOlistAnomalySeries,
   inferCsvSchema,
   parseCsvText,
 } from './datasetEngine';
 import { lmdiDecompose } from './mathEngine';
 import { verifyNumericGrounding } from './groundingVerifier';
+import {
+  humanizeBusinessMemo,
+  routeConstrainedIntent,
+  runAgentDiagnosis,
+} from './agentOrchestrator';
 
 const domesticRows = domesticRowsRaw as DomesticRow[];
 const olistBundle = olistBundleRaw as OlistCompactBundle;
@@ -132,5 +138,100 @@ describe('Guardrails: LMDI Negative Guard, Grounding Verifier & Custom CSV', () 
     const diag = diagnoseCustomCsvPeriod('demo.csv', parsed.rows, schema, '2025-W05');
     expect(diag.anomaly.status).toBe('ANOMALY_LOW');
     expect(diag.dimension_slices[0].entity).toBe('抖音');
+  });
+
+  it('Resolves W23 Simpson paradox mathematical self-consistency via Stratified LMDI (0.00 residual)', () => {
+    const w23 = diagnoseDomesticWeek(domesticRows, '2025-W23', 'pay_cvr');
+    expect(w23.simpson_paradox_alerts).toContain('channel');
+    // Stratified LMDI sum === exact total GMV delta
+    expect(Math.abs(w23.lmdi_gmv_stratified.residual ?? 999)).toBeLessThan(0.05);
+    // In W23, all 4 channels improved cart_rate & pay_rate -> stratified contributions MUST be positive!
+    const cartFactor = w23.lmdi_gmv_stratified.factors.find((f) => f.key === 'cart_rate')!;
+    const payFactor = w23.lmdi_gmv_stratified.factors.find((f) => f.key === 'pay_rate')!;
+    expect(cartFactor.contribution).toBeGreaterThan(0);
+    expect(payFactor.contribution).toBeGreaterThan(0);
+  });
+
+  it('Rescues Olist 2018-03 delay rate from Baseline Poisoning via Static Redline dual-track', () => {
+    const pureDynamic = getOlistAnomalySeries(olistBundle, 'delay_rate_pct', 2.0, false);
+    const dualTrack = getOlistAnomalySeries(olistBundle, 'delay_rate_pct', 2.0, true);
+    const dyn1803 = pureDynamic.points.find((p) => p.period === '2018-03')!;
+    const dual1803 = dualTrack.points.find((p) => p.period === '2018-03')!;
+    expect(dyn1803.status).toBe('NORMAL'); // poisoned by 2017-11~2018-02 high rolling baseline
+    expect(dual1803.status).toBe('ANOMALY_HIGH');
+    expect(dual1803.trigger_reason).toBe('STATIC_REDLINE');
+  });
+
+  it('Rejects out-of-scope queries cleanly and answers exact single-metric lookup (W15 AOV)', async () => {
+    const periods = Array.from(new Set(domesticRows.map((r) => r.week))).sort();
+    const oodRoute = routeConstrainedIntent('为什么昨天天气下雨影响了UV', 'domestic', periods, '2025-W08', 'gmv');
+    expect(oodRoute.outOfScope).toBe(true);
+
+    const w08 = diagnoseDomesticWeek(domesticRows, '2025-W08', 'gmv');
+    const rej = await runAgentDiagnosis({
+      datasetMode: 'domestic',
+      question: '为什么昨天天气下雨影响了UV',
+      ledger: w08,
+      route: oodRoute,
+      isUserSubmittedCustomQuery: true,
+      llmConfig: { mode: 'snapshot', apiKey: '', baseUrl: '', model: 'deepseek-chat', proxyUrl: '' },
+    });
+    expect(rej.runtimeMode).toBe('rejected');
+    expect(rej.cause_code).toBe('OUT_OF_SCOPE_REJECTED');
+
+    // Exact single-metric lookup: 2025-W15 AOV
+    const aovRoute = routeConstrainedIntent('2025-W15 的客单价是多少？', 'domestic', periods, '2025-W08', 'gmv');
+    expect(aovRoute.outOfScope).toBe(false);
+    expect(aovRoute.period).toBe('2025-W15');
+    expect(aovRoute.lookupMetric).toBe('aov');
+
+    const w15 = diagnoseDomesticWeek(domesticRows, '2025-W15', 'gmv');
+    const aovRes = await runAgentDiagnosis({
+      datasetMode: 'domestic',
+      question: '2025-W15 的客单价是多少？',
+      ledger: w15,
+      route: aovRoute,
+      isUserSubmittedCustomQuery: true,
+      llmConfig: { mode: 'snapshot', apiKey: '', baseUrl: '', model: 'deepseek-chat', proxyUrl: '' },
+    });
+    expect(aovRes.cause_code).toBe('SINGLE_METRIC_LOOKUP');
+    expect(aovRes.memo).toContain(`${w15.headline.aov.toFixed(2)}`);
+    expect(aovRes.grounding.ungrounded_claims).toBe(0);
+  });
+
+  it('Uses generic CUSTOM_DIMENSION_ANOMALY for custom CSV and preserves uncorrupted context snippets', async () => {
+    const csv = [
+      'week,region,gmv',
+      '2025-W01,华南门店,126000',
+      '2025-W02,华南门店,128000',
+      '2025-W03,华南门店,127000',
+      '2025-W04,华南门店,129000',
+      '2025-W05,华南门店,71000',
+    ].join('\n');
+    const parsed = parseCsvText(csv);
+    const { schema } = inferCsvSchema(parsed.headers, parsed.rows);
+    const ledger = diagnoseCustomCsvPeriod('sample_store_weekly.csv', parsed.rows, schema, '2025-W05');
+    const out = await runAgentDiagnosis({
+      datasetMode: 'custom',
+      question: '诊断当前周期异常',
+      ledger,
+      route: { period: '2025-W05', focusMetric: 'gmv', matchedBy: '自定义', outOfScope: false, lookupMetric: null },
+      llmConfig: { mode: 'snapshot', apiKey: '', baseUrl: '', model: 'deepseek-chat', proxyUrl: '' },
+    });
+    expect(out.cause_code).toBe('CUSTOM_DIMENSION_ANOMALY');
+    expect(out.grounding.claims.every((c) => !c.context.includes('「ly.csv」'))).toBe(true);
+    expect(out.grounding.claims.some((c) => c.context.includes('sample_store_weekly.csv'))).toBe(true);
+    expect(out.grounding.claims.some((c) => c.context.includes('2025-W05'))).toBe(true);
+  });
+
+  it('Humanizes snake_case code tokens into business Chinese and avoids <5% false collisions', () => {
+    const clean = humanizeBusinessMemo('Kitagawa rate_effect=-1.26, mix_effect=-0.02, bad_gmv=10万');
+    expect(clean).not.toContain('rate_effect');
+    expect(clean).not.toContain('mix_effect');
+    expect(clean).not.toContain('bad_gmv');
+
+    const w20 = diagnoseDomesticWeek(domesticRows, '2025-W20', 'gmv');
+    const check = verifyNumericGrounding('其余品类降幅均<5%，轻食主食拖累显著。', w20.numeric_whitelist);
+    expect(check.total_claims).toBe(0); // qualitative bound <5% is cleanly skipped, never falsely grounded
   });
 });

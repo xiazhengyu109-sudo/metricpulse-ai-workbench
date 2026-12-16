@@ -1,8 +1,10 @@
 import { useMemo, useState } from 'react';
-import { CheckCircle2, XCircle, FlaskConical, Info } from 'lucide-react';
+import { CheckCircle2, XCircle, FlaskConical, Info, ExternalLink } from 'lucide-react';
 import evalDataRaw from '../data/eval_results.json';
-import { CAUSE_CODE_LABELS } from '../engine/agentOrchestrator';
+import { CAUSE_CODE_LABELS, humanizeBusinessMemo } from '../engine/agentOrchestrator';
 import { EChartBox } from './EChartBox';
+
+const REPO_URL = 'https://github.com/xiazhengyu109-sudo/metricpulse-ai-workbench';
 
 interface EvalSummarySide {
   cases_evaluated: number;
@@ -154,15 +156,37 @@ export function EvalLabView() {
     <div className="space-y-4">
       {/* Fairness Protocol Banner */}
       <div className="sheet-card p-4 bg-[#FFFDF9] border-[#D6D3CB]">
-        <div className="flex items-start gap-2.5">
-          <FlaskConical className="w-4 h-4 text-[#141517] shrink-0 mt-0.5" />
-          <div className="text-xs space-y-1">
-            <div className="font-bold text-[#141517] text-sm">
-              20 题真实 DeepSeek API 双路对照评测实验室（共 40 次真实调用 · {evalData.generated_at}）
+        <div className="flex flex-wrap items-start justify-between gap-3">
+          <div className="flex items-start gap-2.5 flex-1 min-w-[260px]">
+            <FlaskConical className="w-4 h-4 text-[#141517] shrink-0 mt-0.5" />
+            <div className="text-xs space-y-1">
+              <div className="font-bold text-[#141517] text-sm">
+                20 题 POC 回归基线对照实验（40 次真实 deepseek-chat 调用 · {evalData.generated_at}）
+              </div>
+              <p className="text-[#5A606B] leading-relaxed">
+                <b>评测边界声明</b>：本实验检验「确定性归因护栏 vs 裸模型直读原始 CSV」的端到端数值错误率与成本权衡（所有失败与标签歧义原样公开）。作为 POC 阶段回归集（15 题沙盒 + 5 题真实 Olist），下一步进入企业生产级评测时，应进一步引入 <b>LLM + Python Code Interpreter / Text-to-SQL</b> 对照组并扩充至 100+ 历史真实工单。
+              </p>
             </div>
-            <p className="text-[#5A606B] leading-relaxed">
-              <b>公平评测协议</b>：{evalData.fairness_protocol} 所有失败题与标签边界歧义均原样公开，不人为刷成 100%。
-            </p>
+          </div>
+          <div className="flex flex-wrap items-center gap-2 text-xs shrink-0">
+            <a
+              href={`${REPO_URL}/blob/main/eval/benchmark_20_cases.json`}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="px-2.5 py-1 rounded border border-[#D6D3CB] bg-white hover:bg-[#F3F1EC] text-[#1D4ED8] inline-flex items-center gap-1 font-medium"
+            >
+              20 题考卷源码
+              <ExternalLink className="w-3 h-3" />
+            </a>
+            <a
+              href={`${REPO_URL}/blob/main/eval/run_eval_benchmark.py`}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="px-2.5 py-1 rounded border border-[#D6D3CB] bg-white hover:bg-[#F3F1EC] text-[#1D4ED8] inline-flex items-center gap-1 font-medium"
+            >
+              评测跑测脚本
+              <ExternalLink className="w-3 h-3" />
+            </a>
           </div>
         </div>
       </div>
@@ -354,7 +378,7 @@ export function EvalLabView() {
                 </span>
               </div>
             </div>
-            <p className="text-xs leading-relaxed text-[#374151]">{activeCase.direct_llm.memo}</p>
+            <p className="text-xs leading-relaxed text-[#374151]">{humanizeBusinessMemo(activeCase.direct_llm.memo)}</p>
           </div>
 
           {/* MetricPulse box */}
@@ -370,7 +394,7 @@ export function EvalLabView() {
                 </span>
               </div>
             </div>
-            <p className="text-xs leading-relaxed text-[#141517]">{activeCase.metricpulse.memo}</p>
+            <p className="text-xs leading-relaxed text-[#141517]">{humanizeBusinessMemo(activeCase.metricpulse.memo)}</p>
           </div>
         </div>
       </div>

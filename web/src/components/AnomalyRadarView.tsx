@@ -1,5 +1,13 @@
 import { useMemo } from 'react';
-import { BookOpen, SlidersHorizontal, Upload, FileSpreadsheet, AlertTriangle, CheckCircle2 } from 'lucide-react';
+import {
+  BookOpen,
+  SlidersHorizontal,
+  Upload,
+  FileSpreadsheet,
+  AlertTriangle,
+  CheckCircle2,
+  Shield,
+} from 'lucide-react';
 import type {
   AnomalyPoint,
   CustomCsvSchema,
@@ -8,6 +16,7 @@ import type {
   DomesticFactLedger,
   OlistFactLedger,
 } from '../engine/types';
+import type { AnomalyRuleMeta } from '../engine/datasetEngine';
 import { EChartBox } from './EChartBox';
 
 interface AnomalyRadarViewProps {
@@ -19,10 +28,12 @@ interface AnomalyRadarViewProps {
   onSelectMetric: (m: string) => void;
   zThreshold: number;
   onChangeZ: (z: number) => void;
+  enableStaticRedline: boolean;
+  onToggleStaticRedline: (next: boolean) => void;
+  ruleMeta: AnomalyRuleMeta | null;
   anomalyPoints: AnomalyPoint[];
   ledger: DomesticFactLedger | OlistFactLedger | CustomFactLedger;
   onOpenMetricDoc: (metricKey: string) => void;
-  // Custom CSV props
   customHeaders: string[];
   customNumericCols: string[];
   customSchema: CustomCsvSchema;
@@ -60,6 +71,9 @@ export function AnomalyRadarView({
   onSelectMetric,
   zThreshold,
   onChangeZ,
+  enableStaticRedline,
+  onToggleStaticRedline,
+  ruleMeta,
   anomalyPoints,
   ledger,
   onOpenMetricDoc,
@@ -92,7 +106,62 @@ export function AnomalyRadarView({
       .map((p) => [p.period, Number(p.value.toFixed(2))]);
 
     const isAmount = focusMetric === 'gmv' || focusMetric === 'net_contrib_profit';
-    const isPct = focusMetric === 'pay_cvr' || focusMetric === 'bad_rate_pct' || focusMetric === 'delay_rate_pct';
+    const isPct =
+      focusMetric === 'pay_cvr' ||
+      focusMetric === 'bad_rate_pct' ||
+      focusMetric === 'delay_rate_pct';
+
+    // Align selected markLine label inward when selectedPeriod sits near the right edge (prevents mobile/narrow clipping)
+    const selIdx = xData.indexOf(selectedPeriod);
+    const nearRight = selIdx >= Math.max(0, xData.length - 5);
+    const nearLeft = selIdx >= 0 && selIdx <= 2;
+
+    const markLineData: any[] = [
+      {
+        xAxis: selectedPeriod,
+        lineStyle: { color: '#141517', width: 1, type: 'dotted' },
+        label: {
+          formatter: `聚焦 ${selectedPeriod}`,
+          color: '#141517',
+          fontSize: 11,
+          fontWeight: 600,
+          backgroundColor: '#FAF9F6',
+          padding: [2, 6],
+          borderColor: '#D6D3CB',
+          borderWidth: 1,
+          align: nearRight ? 'right' : nearLeft ? 'left' : 'center',
+        },
+      },
+    ];
+
+    if (enableStaticRedline && ruleMeta) {
+      if (ruleMeta.staticHigh !== null) {
+        markLineData.push({
+          yAxis: ruleMeta.staticHigh,
+          lineStyle: { color: '#C82333', width: 1.2, type: 'dashed' },
+          label: {
+            formatter: `红线 ≥ ${ruleMeta.staticHigh}${isPct ? '%' : ''}`,
+            position: 'insideStartTop',
+            color: '#C82333',
+            fontSize: 10,
+            fontWeight: 600,
+          },
+        });
+      }
+      if (ruleMeta.staticLow !== null) {
+        markLineData.push({
+          yAxis: ruleMeta.staticLow,
+          lineStyle: { color: '#C82333', width: 1.2, type: 'dashed' },
+          label: {
+            formatter: `红线 ≤ ${isAmount ? `${(ruleMeta.staticLow / 10000).toFixed(0)}万` : ruleMeta.staticLow}`,
+            position: 'insideStartBottom',
+            color: '#C82333',
+            fontSize: 10,
+            fontWeight: 600,
+          },
+        });
+      }
+    }
 
     return {
       animationDuration: 300,
@@ -115,17 +184,25 @@ export function AnomalyRadarView({
             : isPct
             ? `${pt.baseline_median.toFixed(2)}%`
             : pt.baseline_median.toLocaleString('zh-CN', { maximumFractionDigits: 2 });
+          const triggerLabel =
+            pt.trigger_reason === 'STATIC_REDLINE'
+              ? '（静态业务红线兜底命中）'
+              : pt.trigger_reason === 'BOTH'
+              ? '（动态 Z-score + 静态红线双命中）'
+              : pt.trigger_reason === 'Z_SCORE'
+              ? '（动态基线 Z-score 命中）'
+              : '';
           const badge =
             pt.status === 'ANOMALY_LOW'
-              ? '<span style="color:#f87171;font-weight:600">● 负向异动</span>'
+              ? `<span style="color:#f87171;font-weight:600">● 负向异动 ${triggerLabel}</span>`
               : pt.status === 'ANOMALY_HIGH'
-              ? '<span style="color:#fbbf24;font-weight:600">▲ 正向激增异动</span>'
+              ? `<span style="color:#fbbf24;font-weight:600">▲ 正向/高位异动 ${triggerLabel}</span>`
               : '<span style="color:#34d399">○ 常态区间</span>';
           return [
             `<div style="font-weight:600;margin-bottom:4px">${pt.period} · ${badge}</div>`,
             `<div>当期实际值：<b>${valStr}</b></div>`,
             `<div>前4期滚动基线：${baseStr}</div>`,
-            `<div>环比变动：${pt.rel_delta_pct !== null ? `${pt.rel_delta_pct > 0 ? '+' : ''}${pt.rel_delta_pct}%` : '—'} ｜ 鲁棒 Z-score：<b>${pt.z_score}</b></div>`,
+            `<div>环比变动：${pt.rel_delta_pct !== null ? `${pt.rel_delta_pct > 0 ? '+' : ''}${pt.rel_delta_pct}%` : '—'} ｜ 鲁棒 Z 值：<b>${pt.z_score}</b></div>`,
             `<div style="color:#9ca3af;margin-top:4px;font-size:11px">点击节点切换至该周期拆解</div>`,
           ].join('');
         },
@@ -135,10 +212,10 @@ export function AnomalyRadarView({
         left: 0,
         itemWidth: 14,
         itemHeight: 8,
-        textStyle: { color: '#5A606B', fontSize: 12 },
-        data: ['实际观测值', '前4期滚动中位数基线', '负向异动点', '正向激增异动点'],
+        textStyle: { color: '#5A606B', fontSize: 11 },
+        data: ['实际观测值', '前4期滚动中位数基线', '负向异动点', '正向/高位异动点'],
       },
-      grid: { left: 62, right: 20, top: 38, bottom: 34 },
+      grid: { left: 54, right: 20, top: 58, bottom: 32 },
       xAxis: {
         type: 'category',
         data: xData,
@@ -171,7 +248,8 @@ export function AnomalyRadarView({
           smooth: false,
           symbol: 'circle',
           symbolSize: (_val: number, params: { name: string }) =>
-            params.name === selectedPeriod ? 11 : 6,
+            params.name === selectedPeriod ? 12 : 8,
+          emphasis: { scale: 1.4 },
           itemStyle: {
             color: (params: { name: string }) =>
               params.name === selectedPeriod ? '#141517' : '#1D4ED8',
@@ -182,39 +260,28 @@ export function AnomalyRadarView({
           markLine: {
             silent: true,
             symbol: 'none',
-            label: {
-              formatter: `当前聚焦: ${selectedPeriod}`,
-              color: '#141517',
-              fontSize: 11,
-              fontWeight: 600,
-              backgroundColor: '#FAF9F6',
-              padding: [2, 6],
-              borderColor: '#D6D3CB',
-              borderWidth: 1,
-            },
-            lineStyle: { color: '#141517', width: 1, type: 'dotted' },
-            data: [{ xAxis: selectedPeriod }],
+            data: markLineData,
           },
         },
         {
           name: '负向异动点',
           type: 'scatter',
           data: anomalyLowPins,
-          symbolSize: 13,
+          symbolSize: 14,
           itemStyle: { color: '#C82333', borderColor: '#FFFFFF', borderWidth: 2 },
           z: 6,
         },
         {
-          name: '正向激增异动点',
+          name: '正向/高位异动点',
           type: 'scatter',
           data: anomalyHighPins,
-          symbolSize: 13,
+          symbolSize: 14,
           itemStyle: { color: '#B45309', borderColor: '#FFFFFF', borderWidth: 2 },
           z: 6,
         },
       ],
     };
-  }, [anomalyPoints, focusMetric, selectedPeriod]);
+  }, [anomalyPoints, focusMetric, selectedPeriod, enableStaticRedline, ruleMeta]);
 
   return (
     <section className="space-y-4">
@@ -223,17 +290,17 @@ export function AnomalyRadarView({
         <div className="sheet-card p-4 bg-[#FFFDF9] border-[#D6D3CB]">
           <div className="flex flex-wrap items-center justify-between gap-3">
             <div className="flex items-center gap-2.5">
-              <FileSpreadsheet className="w-4 h-4 text-[#1D4ED8]" />
+              <FileSpreadsheet className="w-4 h-4 text-[#1D4ED8] shrink-0" />
               <div>
                 <h3 className="text-sm font-semibold text-[#141517]">
-                  自定义 CSV 实时分析引擎（本地浏览器解析，数据不上传服务器）
+                  自定义 CSV 实时分析引擎（纯浏览器本地解析，数据不离开本机）
                 </h3>
                 <p className="text-xs text-[#5A606B]">
-                  拖拽或选择任意 UTF-8 CSV，自动推断日期/指标/维度列，实时计算滚动 Z-score 异动与维度贡献。
+                  上传任意 UTF-8 CSV，自动推断日期/指标/维度列，实时计算滚动 Z-score 异动与通用维度贡献。
                 </p>
               </div>
             </div>
-            <div className="flex items-center gap-2">
+            <div className="flex flex-wrap items-center gap-2">
               <button
                 type="button"
                 onClick={onLoadSampleCsv}
@@ -306,9 +373,9 @@ export function AnomalyRadarView({
         </div>
       )}
 
-      {/* 4-Card KPI Strip */}
+      {/* 4-Card KPI Strip (Mobile-Safe flex-wrap, zero pill overflow) */}
       {ledger.dataset === 'domestic_sandbox' && (
-        <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
           {[
             {
               key: 'gmv',
@@ -316,8 +383,7 @@ export function AnomalyRadarView({
               value: fmtCurrency(ledger.headline.gmv),
               delta: `${(ledger.headline.gmv_wow_pct ?? 0) > 0 ? '+' : ''}${ledger.headline.gmv_wow_pct ?? 0}%`,
               status: ledger.anomalies.gmv.status,
-              sub: `上期 ${fmtCurrency(ledger.headline.gmv_prev)} · Z=${ledger.anomalies.gmv.z_score}`,
-              isGoodUp: true,
+              sub: `客单 ¥${ledger.headline.aov.toFixed(1)} · Z=${ledger.anomalies.gmv.z_score}`,
             },
             {
               key: 'net_contrib_profit',
@@ -326,7 +392,6 @@ export function AnomalyRadarView({
               delta: `${(ledger.headline.profit_wow_pct ?? 0) > 0 ? '+' : ''}${ledger.headline.profit_wow_pct ?? 0}%`,
               status: ledger.anomalies.net_contrib_profit.status,
               sub: `毛利率 ${ledger.headline.gross_margin_pct}% · Z=${ledger.anomalies.net_contrib_profit.z_score}`,
-              isGoodUp: true,
             },
             {
               key: 'pay_cvr',
@@ -338,16 +403,14 @@ export function AnomalyRadarView({
                 ledger.simpson_paradox_alerts.length > 0
                   ? '已触发辛普森悖论护栏'
                   : `上期 ${ledger.headline.pay_cvr_prev_pct.toFixed(2)}% · Z=${ledger.anomalies.pay_cvr.z_score}`,
-              isGoodUp: true,
             },
             {
               key: 'roi',
               title: '全盘投放 ROI',
               value: `${ledger.headline.roi.toFixed(2)}x`,
-              delta: `${(ledger.headline.roi - ledger.headline.roi_prev) >= 0 ? '+' : ''}${(ledger.headline.roi - ledger.headline.roi_prev).toFixed(2)}`,
+              delta: `${ledger.headline.roi - ledger.headline.roi_prev >= 0 ? '+' : ''}${(ledger.headline.roi - ledger.headline.roi_prev).toFixed(2)}`,
               status: ledger.anomalies.roi.status,
-              sub: `投放消耗 ${fmtCurrency(ledger.headline.ad_spend)} · 补贴 ${fmtCurrency(ledger.headline.discount)}`,
-              isGoodUp: true,
+              sub: `投放 ${fmtCurrency(ledger.headline.ad_spend)} · 补贴 ${fmtCurrency(ledger.headline.discount)}`,
             },
           ].map((kpi) => {
             const active = focusMetric === kpi.key;
@@ -356,12 +419,12 @@ export function AnomalyRadarView({
               <div
                 key={kpi.key}
                 onClick={() => onSelectMetric(kpi.key)}
-                className={`sheet-card p-3.5 transition-colors cursor-pointer ${
+                className={`sheet-card p-3.5 transition-colors cursor-pointer min-w-0 ${
                   active ? 'ring-1 ring-[#141517] bg-white' : 'hover:border-[#B9B4A9]'
                 }`}
               >
                 <div className="flex items-center justify-between gap-1">
-                  <span className="text-xs font-medium text-[#5A606B]">{kpi.title}</span>
+                  <span className="text-xs font-medium text-[#5A606B] truncate">{kpi.title}</span>
                   <button
                     type="button"
                     onClick={(e) => {
@@ -369,16 +432,18 @@ export function AnomalyRadarView({
                       onOpenMetricDoc(kpi.key);
                     }}
                     title="查看口径与 SQL 血缘"
-                    className="text-[11px] text-[#1D4ED8] hover:underline flex items-center gap-0.5 cursor-pointer"
+                    className="text-[11px] text-[#1D4ED8] hover:underline flex items-center gap-0.5 cursor-pointer shrink-0"
                   >
                     <BookOpen className="w-3 h-3" />
                     口径
                   </button>
                 </div>
-                <div className="mt-1.5 flex items-baseline justify-between gap-2">
-                  <span className="text-xl font-bold font-mono-num text-[#141517]">{kpi.value}</span>
+                <div className="mt-1.5 flex flex-wrap items-baseline justify-between gap-1.5">
+                  <span className="text-lg sm:text-xl font-bold font-mono-num text-[#141517]">
+                    {kpi.value}
+                  </span>
                   <span
-                    className={`text-xs font-semibold font-mono-num px-1.5 py-0.5 rounded ${
+                    className={`text-xs font-semibold font-mono-num px-1.5 py-0.5 rounded shrink-0 ${
                       kpi.status === 'ANOMALY_LOW'
                         ? 'bg-[#FDF2F2] text-[#C82333]'
                         : kpi.status === 'ANOMALY_HIGH'
@@ -389,8 +454,14 @@ export function AnomalyRadarView({
                     {kpi.delta}
                   </span>
                 </div>
-                <div className="mt-1.5 flex items-center justify-between text-[11px]">
-                  <span className={ledger.simpson_paradox_alerts.length > 0 && kpi.key === 'pay_cvr' ? 'text-[#C82333] font-semibold' : 'text-[#6B7280]'}>
+                <div className="mt-1.5 flex items-center justify-between gap-1 text-[11px]">
+                  <span
+                    className={`truncate ${
+                      ledger.simpson_paradox_alerts.length > 0 && kpi.key === 'pay_cvr'
+                        ? 'text-[#C82333] font-semibold'
+                        : 'text-[#6B7280]'
+                    }`}
+                  >
                     {kpi.sub}
                   </span>
                   {isAlert && <AlertTriangle className="w-3.5 h-3.5 text-[#C82333] shrink-0" />}
@@ -402,7 +473,7 @@ export function AnomalyRadarView({
       )}
 
       {ledger.dataset === 'olist_real' && (
-        <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
           {[
             {
               key: 'bad_rate_pct',
@@ -418,14 +489,17 @@ export function AnomalyRadarView({
               value: `${ledger.headline.delay_rate_pct.toFixed(2)}%`,
               delta: `均超期 ${ledger.headline.avg_delay_days_when_delayed.toFixed(2)} 天`,
               alert: ledger.anomalies.delay_rate_pct.status !== 'NORMAL',
-              sub: `上月延迟 ${ledger.headline.delay_rate_prev_pct.toFixed(2)}% · 烈度上月 ${ledger.headline.avg_delay_days_prev.toFixed(2)} 天`,
+              sub:
+                ledger.anomalies.delay_rate_pct.trigger_reason === 'STATIC_REDLINE'
+                  ? '静态红线 ≥10% 兜底命中（治基线污染）'
+                  : `上月延迟 ${ledger.headline.delay_rate_prev_pct.toFixed(2)}% · 烈度上月 ${ledger.headline.avg_delay_days_prev.toFixed(2)} 天`,
             },
             {
               key: 'avg_score',
               title: '当月平均体验分',
               value: `${ledger.headline.avg_score.toFixed(2)}`,
               delta: `准时差评 ${ledger.headline.ontime_bad_internal_pct.toFixed(2)}%`,
-              alert: ledger.headline.avg_score < 3.9,
+              alert: ledger.headline.avg_score <= 3.9,
               sub: `满分 5.0 · 上月 ${ledger.headline.avg_score_prev.toFixed(2)}`,
             },
             {
@@ -440,35 +514,35 @@ export function AnomalyRadarView({
             <div
               key={idx}
               onClick={() => idx < 3 && onSelectMetric(kpi.key)}
-              className={`sheet-card p-3.5 cursor-pointer ${
+              className={`sheet-card p-3.5 cursor-pointer min-w-0 ${
                 idx < 3 && focusMetric === kpi.key ? 'ring-1 ring-[#141517]' : 'hover:border-[#B9B4A9]'
               }`}
             >
-              <div className="flex items-center justify-between">
-                <span className="text-xs font-medium text-[#5A606B]">{kpi.title}</span>
+              <div className="flex items-center justify-between gap-1">
+                <span className="text-xs font-medium text-[#5A606B] truncate">{kpi.title}</span>
                 <button
                   type="button"
                   onClick={(e) => {
                     e.stopPropagation();
                     onOpenMetricDoc(kpi.key);
                   }}
-                  className="text-[11px] text-[#1D4ED8] hover:underline flex items-center gap-0.5 cursor-pointer"
+                  className="text-[11px] text-[#1D4ED8] hover:underline flex items-center gap-0.5 cursor-pointer shrink-0"
                 >
                   <BookOpen className="w-3 h-3" />
                   口径
                 </button>
               </div>
-              <div className="mt-1.5 flex items-baseline justify-between gap-2">
-                <span className="text-xl font-bold font-mono-num text-[#141517]">{kpi.value}</span>
+              <div className="mt-1.5 flex flex-wrap items-baseline justify-between gap-1.5">
+                <span className="text-lg sm:text-xl font-bold font-mono-num text-[#141517]">{kpi.value}</span>
                 <span
-                  className={`text-xs font-semibold font-mono-num px-1.5 py-0.5 rounded ${
+                  className={`text-xs font-semibold font-mono-num px-1.5 py-0.5 rounded shrink-0 ${
                     kpi.alert ? 'bg-[#FDF2F2] text-[#C82333]' : 'bg-[#F3F4F6] text-[#374151]'
                   }`}
                 >
                   {kpi.delta}
                 </span>
               </div>
-              <div className="mt-1.5 text-[11px] text-[#6B7280]">{kpi.sub}</div>
+              <div className="mt-1.5 text-[11px] text-[#6B7280] truncate">{kpi.sub}</div>
             </div>
           ))}
         </div>
@@ -486,7 +560,7 @@ export function AnomalyRadarView({
             </div>
           </div>
           <div className="sheet-card p-3.5">
-            <div className="text-xs text-[#5A606B]">环比变动与滚动 Z-score</div>
+            <div className="text-xs text-[#5A606B]">环比变动与滚动 Z 值</div>
             <div className="mt-1 text-xl font-bold font-mono-num">
               {ledger.headline.metric_wow_pct !== null
                 ? `${ledger.headline.metric_wow_pct > 0 ? '+' : ''}${ledger.headline.metric_wow_pct}%`
@@ -518,22 +592,40 @@ export function AnomalyRadarView({
 
       {/* Anomaly Radar Chart Sheet */}
       <div className="sheet-card p-4">
-        <div className="flex flex-wrap items-center justify-between gap-3 mb-3 pb-3 border-b border-[#ECEAE4]">
+        <div className="flex flex-wrap items-center justify-between gap-3 mb-2 pb-3 border-b border-[#ECEAE4]">
           <div>
-            <div className="flex items-center gap-2">
+            <div className="flex flex-wrap items-center gap-2">
               <h2 className="text-sm font-bold text-[#141517]">
-                经营异动监测雷达 · {currentMetricMeta?.label}
+                双轨异动监测雷达 · {currentMetricMeta?.label}
               </h2>
               <span className="text-[11px] font-mono-num px-2 py-0.5 rounded bg-[#F3F1EC] text-[#141517]">
                 检出 {anomalyCount} 个异动周期
               </span>
             </div>
-            <p className="text-xs text-[#5A606B] mt-0.5">
-              采用「前 4 期滚动中位数 + MAD 鲁棒 Z-score」防异常后反弹误报；点击任意节点即可实时切换该周期的确定性归因。
-            </p>
+            {/* Transparent Rule Disclosure (eliminates hidden black-box magnitude gates!) */}
+            <div className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1 text-[11px] text-[#5A606B]">
+              <span>
+                <b>透明触发规则</b>：动态轨{' '}
+                <code className="font-mono-num text-[#141517]">
+                  |Z| ≥ {zThreshold.toFixed(1)} 且 {ruleMeta ? ruleMeta.magnitudeRuleText : '偏离基线 ≥ 10%'}
+                </code>
+              </span>
+              {ruleMeta?.staticRedlineText && (
+                <label className="inline-flex items-center gap-1.5 cursor-pointer text-[#141517] font-medium">
+                  <input
+                    type="checkbox"
+                    checked={enableStaticRedline}
+                    onChange={(e) => onToggleStaticRedline(e.target.checked)}
+                    className="accent-[#C82333] cursor-pointer"
+                  />
+                  <Shield className="w-3 h-3 text-[#C82333]" />
+                  静态红线兜底：{ruleMeta.staticRedlineText}
+                </label>
+              )}
+            </div>
           </div>
 
-          <div className="flex flex-wrap items-center gap-3 text-xs">
+          <div className="flex flex-wrap items-center gap-2.5 text-xs">
             <div className="flex items-center gap-1.5">
               <span className="text-[#5A606B]">周期:</span>
               <select
@@ -551,7 +643,7 @@ export function AnomalyRadarView({
 
             {datasetMode !== 'custom' && (
               <div className="flex items-center gap-1.5">
-                <span className="text-[#5A606B]">监控指标:</span>
+                <span className="text-[#5A606B]">指标:</span>
                 <select
                   value={focusMetric}
                   onChange={(e) => onSelectMetric(e.target.value)}
@@ -583,7 +675,11 @@ export function AnomalyRadarView({
           </div>
         </div>
 
-        <EChartBox option={radarOption} height={265} onPointClick={(p) => periods.indexOf(p) > 0 && onSelectPeriod(p)} />
+        <EChartBox
+          option={radarOption}
+          height={265}
+          onPointClick={(p) => periods.indexOf(p) > 0 && onSelectPeriod(p)}
+        />
       </div>
     </section>
   );

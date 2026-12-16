@@ -80,6 +80,8 @@ export interface OlistCompactBundle {
 
 export type AnomalyStatus = 'NORMAL' | 'ANOMALY_HIGH' | 'ANOMALY_LOW';
 
+export type AnomalyTriggerReason = 'NONE' | 'Z_SCORE' | 'STATIC_REDLINE' | 'BOTH';
+
 export interface AnomalyPoint {
   period: string;
   value: number;
@@ -89,6 +91,7 @@ export interface AnomalyPoint {
   baseline_median: number;
   z_score: number;
   status: AnomalyStatus;
+  trigger_reason: AnomalyTriggerReason;
 }
 
 export interface LmdiFactorItem {
@@ -190,14 +193,17 @@ export interface DomesticDimSlice {
   ad_spend_delta: number;
 }
 
+export type WhitelistValueKind = 'pct' | 'amount' | 'count' | 'ratio';
+
 export interface WhitelistEntry {
   value: number;
   entity: string | null;
   path: string;
   unit_hint: 'raw' | 'wan';
+  value_kind: WhitelistValueKind;
 }
 
-export type ClaimStatus = 'VERIFIED' | 'UNGROUNDED' | 'ENTITY_SWAP_WARN';
+export type ClaimStatus = 'VERIFIED' | 'APPROX_OK' | 'UNGROUNDED' | 'ENTITY_SWAP_WARN';
 
 export interface GroundingClaim {
   raw: string;
@@ -212,6 +218,7 @@ export interface GroundingClaim {
 export interface GroundingResult {
   total_claims: number;
   verified_claims: number;
+  approx_claims: number;
   ungrounded_claims: number;
   entity_swap_warnings: number;
   grounding_score_pct: number;
@@ -237,12 +244,18 @@ export interface DomesticFactLedger {
     pay_cvr_delta_pp: number;
     roi: number;
     roi_prev: number;
+    aov: number;
+    aov_prev: number;
+    aov_wow_pct: number | null;
     gross_margin_pct: number;
     orders: number;
+    orders_prev: number;
     clicks: number;
     impressions: number;
     ad_spend: number;
+    ad_spend_prev: number;
     discount: number;
+    discount_prev: number;
   };
   anomalies: {
     gmv: AnomalyPoint;
@@ -251,6 +264,7 @@ export interface DomesticFactLedger {
     roi: AnomalyPoint;
   };
   lmdi_gmv: LmdiResult;
+  lmdi_gmv_stratified: LmdiResult;
   additive_profit: AdditiveResult;
   kitagawa_cvr: Record<'channel' | 'category' | 'user_tier', KitagawaResult>;
   simpson_paradox_alerts: string[];
@@ -354,13 +368,14 @@ export interface TraceStep {
 }
 
 export interface AgentDiagnosisOutput {
-  runtimeMode: 'snapshot' | 'live_byok' | 'live_proxy' | 'deterministic_rule';
+  runtimeMode: 'snapshot' | 'live_byok' | 'live_proxy' | 'deterministic_rule' | 'rejected';
   modelLabel: string;
   question: string;
   is_anomaly: boolean;
   cause_code: string;
   simpson_detected: boolean;
   memo: string;
+  modeNotice?: string;
   grounding: GroundingResult;
   steps: TraceStep[];
   latency_sec: number;

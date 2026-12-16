@@ -98,31 +98,91 @@ export function aggregateDomesticWeekly(rows: DomesticRow[]): DomesticWeeklySumm
   return list;
 }
 
+export interface AnomalyRuleMeta {
+  zThreshold: number;
+  magnitudeRuleText: string;
+  staticRedlineText: string | null;
+  staticHigh: number | null;
+  staticLow: number | null;
+  relThreshold?: number;
+  absThreshold?: number | null;
+}
+
+export function getDomesticRuleMeta(
+  metricKey: 'gmv' | 'net_contrib_profit' | 'pay_cvr' | 'roi',
+  zThreshold: number
+): AnomalyRuleMeta {
+  if (metricKey === 'pay_cvr') {
+    return {
+      zThreshold,
+      magnitudeRuleText: '偏离滚动基线 ≥ 1.0 pp',
+      staticRedlineText: null,
+      staticHigh: null,
+      staticLow: null,
+      absThreshold: 1.0,
+    };
+  }
+  if (metricKey === 'net_contrib_profit') {
+    return {
+      zThreshold,
+      magnitudeRuleText: '偏离滚动基线 ≥ 15%',
+      staticRedlineText: '净利 ≤ ¥10.0 万底线',
+      staticHigh: null,
+      staticLow: 100000,
+      relThreshold: 0.15,
+    };
+  }
+  if (metricKey === 'roi') {
+    return {
+      zThreshold,
+      magnitudeRuleText: '偏离滚动基线 ≥ 12%',
+      staticRedlineText: '全盘 ROI ≤ 4.0x 盈亏红线',
+      staticHigh: null,
+      staticLow: 4.0,
+      relThreshold: 0.12,
+    };
+  }
+  return {
+    zThreshold,
+    magnitudeRuleText: '偏离滚动基线 ≥ 10%',
+    staticRedlineText: null,
+    staticHigh: null,
+    staticLow: null,
+    relThreshold: 0.1,
+  };
+}
+
 export function getDomesticAnomalySeries(
   rows: DomesticRow[],
   metricKey: 'gmv' | 'net_contrib_profit' | 'pay_cvr' | 'roi',
-  zThreshold = 2.2
-): { weekly: DomesticWeeklySummary[]; points: AnomalyPoint[] } {
+  zThreshold = 2.2,
+  enableStaticRedline = true
+): { weekly: DomesticWeeklySummary[]; points: AnomalyPoint[]; ruleMeta: AnomalyRuleMeta } {
   const weekly = aggregateDomesticWeekly(rows);
   const periods = weekly.map((w) => w.week);
   const values = weekly.map((w) => w[metricKey]);
-  const opts =
-    metricKey === 'pay_cvr'
-      ? { zThreshold, absThreshold: 1.0 }
-      : metricKey === 'net_contrib_profit'
-      ? { zThreshold, relThreshold: 0.15 }
-      : metricKey === 'roi'
-      ? { zThreshold, relThreshold: 0.12 }
-      : { zThreshold, relThreshold: 0.1 };
+  const ruleMeta = getDomesticRuleMeta(metricKey, zThreshold);
 
-  return { weekly, points: detectAnomalies(periods, values, opts) };
+  return {
+    weekly,
+    ruleMeta,
+    points: detectAnomalies(periods, values, {
+      zThreshold,
+      relThreshold: ruleMeta.relThreshold,
+      absThreshold: ruleMeta.absThreshold,
+      enableStaticRedline,
+      staticHigh: ruleMeta.staticHigh,
+      staticLow: ruleMeta.staticLow,
+    }),
+  };
 }
 
 export function diagnoseDomesticWeek(
   rows: DomesticRow[],
   weekId: string,
   focusMetric: 'gmv' | 'net_contrib_profit' | 'pay_cvr' | 'roi' = 'gmv',
-  zThreshold = 2.2
+  zThreshold = 2.2,
+  enableStaticRedline = false
 ): DomesticFactLedger {
   const weekly = aggregateDomesticWeekly(rows);
   const periods = weekly.map((w) => w.week);
@@ -135,22 +195,10 @@ export function diagnoseDomesticWeek(
   const r0 = weekly[idx - 1];
   const r1 = weekly[idx];
 
-  const anomGmv = detectAnomalies(periods, weekly.map((w) => w.gmv), {
-    zThreshold,
-    relThreshold: 0.1,
-  })[idx];
-  const anomProfit = detectAnomalies(periods, weekly.map((w) => w.net_contrib_profit), {
-    zThreshold,
-    relThreshold: 0.15,
-  })[idx];
-  const anomCvr = detectAnomalies(periods, weekly.map((w) => w.pay_cvr), {
-    zThreshold,
-    absThreshold: 1.0,
-  })[idx];
-  const anomRoi = detectAnomalies(periods, weekly.map((w) => w.roi), {
-    zThreshold,
-    relThreshold: 0.12,
-  })[idx];
+  const anomGmv = getDomesticAnomalySeries(rows, 'gmv', zThreshold, enableStaticRedline).points[idx];
+  const anomProfit = getDomesticAnomalySeries(rows, 'net_contrib_profit', zThreshold, enableStaticRedline).points[idx];
+  const anomCvr = getDomesticAnomalySeries(rows, 'pay_cvr', zThreshold, enableStaticRedline).points[idx];
+  const anomRoi = getDomesticAnomalySeries(rows, 'roi', zThreshold, enableStaticRedline).points[idx];
 
   const lmdiGmv = lmdiDecompose(
     [
@@ -164,6 +212,88 @@ export function diagnoseDomesticWeek(
     r1.gmv
   );
 
+  // Stratified LMDI by Channel: decomposes each channel's GMV independently then sums by factor.
+  // Eliminates channel Mix-Shift distortion while preserving exact 0.00 total GMV residual!
+  const df0 = rows.filter((r) => r.week === prevWeek);
+  const df1 = rows.filter((r) => r.week === weekId);
+
+  const lmdiGmvStratified = (() => {
+    type ChAgg = { imp: number; clk: number; crt: number; ord: number; gmv: number };
+    const sumCh = (list: DomesticRow[]) => {
+      const m = new Map<string, ChAgg>();
+      for (const r of list) {
+        const cur = m.get(r.channel) ?? { imp: 0, clk: 0, crt: 0, ord: 0, gmv: 0 };
+        cur.imp += r.impressions;
+        cur.clk += r.clicks;
+        cur.crt += r.carts;
+        cur.ord += r.orders;
+        cur.gmv += r.gmv;
+        m.set(r.channel, cur);
+      }
+      return m;
+    };
+    const m0 = sumCh(df0);
+    const m1 = sumCh(df1);
+    const factorDefs = [
+      { key: 'impressions', label: '曝光量' },
+      { key: 'ctr', label: '点击率 (CTR)' },
+      { key: 'cart_rate', label: '加购率' },
+      { key: 'pay_rate', label: '加购支付率' },
+      { key: 'aov', label: '客单价 (AOV)' },
+    ];
+    const totals = new Map<string, number>(factorDefs.map((f) => [f.key, 0]));
+    for (const ch of m0.keys()) {
+      const c0 = m0.get(ch)!;
+      const c1 = m1.get(ch);
+      if (!c1) continue;
+      const sub = lmdiDecompose(
+        [
+          { key: 'impressions', label: '曝光量', prev: c0.imp, curr: c1.imp },
+          { key: 'ctr', label: '点击率 (CTR)', prev: c0.clk / c0.imp, curr: c1.clk / c1.imp },
+          { key: 'cart_rate', label: '加购率', prev: c0.crt / c0.clk, curr: c1.crt / c1.clk },
+          { key: 'pay_rate', label: '加购支付率', prev: c0.ord / c0.crt, curr: c1.ord / c1.crt },
+          { key: 'aov', label: '客单价 (AOV)', prev: c0.gmv / c0.ord, curr: c1.gmv / c1.ord },
+        ],
+        c0.gmv,
+        c1.gmv
+      );
+      for (const f of sub.factors) {
+        totals.set(f.key, (totals.get(f.key) ?? 0) + f.contribution);
+      }
+    }
+    const totalDelta = r1.gmv - r0.gmv;
+    const factors = factorDefs.map((fd, i) => {
+      const contrib = roundTo(totals.get(fd.key) ?? 0, 2);
+      const baseF = lmdiGmv.factors[i];
+      return {
+        key: fd.key,
+        label: fd.label,
+        prev: baseF?.prev ?? 0,
+        curr: baseF?.curr ?? 0,
+        pct_change: baseF?.pct_change ?? 0,
+        contribution: contrib,
+        share_of_delta_pct: Math.abs(totalDelta) > 1e-9 ? roundTo((contrib / totalDelta) * 100, 2) : 0,
+      };
+    });
+    const sumContrib = factors.reduce((s, f) => s + f.contribution, 0);
+    const sortedAbs = [...factors].sort((a, b) => Math.abs(b.contribution) - Math.abs(a.contribution));
+    const aligned = factors
+      .filter((x) => x.contribution * totalDelta > 0)
+      .sort((a, b) => Math.abs(b.contribution) - Math.abs(a.contribution));
+    return {
+      method: 'LMDI' as const,
+      valid: true,
+      total_prev: roundTo(r0.gmv, 2),
+      total_curr: roundTo(r1.gmv, 2),
+      total_delta: roundTo(totalDelta, 2),
+      total_pct_change: roundTo((r1.gmv / r0.gmv - 1) * 100, 2),
+      factors,
+      top_driver: sortedAbs[0]?.key ?? null,
+      top_aligned_driver: aligned[0]?.key ?? sortedAbs[0]?.key ?? null,
+      residual: roundTo(totalDelta - sumContrib, 2),
+    };
+  })();
+
   const profitDecomp = additiveDecompose(
     [
       { key: 'gmv', label: '成交额 (GMV)', prev: r0.gmv, curr: r1.gmv, sign: 1 },
@@ -175,9 +305,6 @@ export function diagnoseDomesticWeek(
     r0.net_contrib_profit,
     r1.net_contrib_profit
   );
-
-  const df0 = rows.filter((r) => r.week === prevWeek);
-  const df1 = rows.filter((r) => r.week === weekId);
 
   const buildKitagawa = (dimKey: 'channel' | 'category' | 'user_tier') => {
     const map0 = new Map<string, { num: number; den: number }>();
@@ -314,12 +441,18 @@ export function diagnoseDomesticWeek(
       pay_cvr_delta_pp: roundTo(r1.pay_cvr - r0.pay_cvr, 2),
       roi: roundTo(r1.roi, 2),
       roi_prev: roundTo(r0.roi, 2),
+      aov: roundTo(r1.aov, 2),
+      aov_prev: roundTo(r0.aov, 2),
+      aov_wow_pct: r0.aov > 0 ? roundTo(((r1.aov - r0.aov) / r0.aov) * 100, 2) : null,
       gross_margin_pct: roundTo(r1.gross_margin, 2),
       orders: r1.orders,
+      orders_prev: r0.orders,
       clicks: r1.clicks,
       impressions: r1.impressions,
       ad_spend: roundTo(r1.ad_spend, 2),
+      ad_spend_prev: roundTo(r0.ad_spend, 2),
       discount: roundTo(r1.discount, 2),
+      discount_prev: roundTo(r0.discount, 2),
     },
     anomalies: {
       gmv: anomGmv,
@@ -328,6 +461,7 @@ export function diagnoseDomesticWeek(
       roi: anomRoi,
     },
     lmdi_gmv: lmdiGmv,
+    lmdi_gmv_stratified: lmdiGmvStratified,
     additive_profit: profitDecomp,
     kitagawa_cvr: kitagawaCvr,
     simpson_paradox_alerts: simpsonAlerts,
@@ -382,25 +516,68 @@ export function computeOlistMonthly(bundle: OlistCompactBundle): OlistMonthlyCom
     }));
 }
 
+export function getOlistRuleMeta(
+  metricKey: 'bad_rate_pct' | 'delay_rate_pct' | 'avg_score',
+  zThreshold: number
+): AnomalyRuleMeta {
+  if (metricKey === 'delay_rate_pct') {
+    return {
+      zThreshold,
+      magnitudeRuleText: '偏离滚动基线 ≥ 2.5 pp',
+      staticRedlineText: '延迟率 ≥ 10.0% 业务红线（防连续危机月基线污染）',
+      staticHigh: 10.0,
+      staticLow: null,
+      absThreshold: 2.5,
+    };
+  }
+  if (metricKey === 'avg_score') {
+    return {
+      zThreshold,
+      magnitudeRuleText: '偏离滚动基线 ≥ 0.15 分',
+      staticRedlineText: '均分 ≤ 3.90 业务红线',
+      staticHigh: null,
+      staticLow: 3.9,
+      absThreshold: 0.15,
+    };
+  }
+  return {
+    zThreshold,
+    magnitudeRuleText: '偏离滚动基线 ≥ 2.5 pp',
+    staticRedlineText: '差评率 ≥ 18.0% 业务红线',
+    staticHigh: 18.0,
+    staticLow: null,
+    absThreshold: 2.5,
+  };
+}
+
 export function getOlistAnomalySeries(
   bundle: OlistCompactBundle,
   metricKey: 'bad_rate_pct' | 'delay_rate_pct' | 'avg_score',
-  zThreshold = 2.0
-): { monthly: OlistMonthlyComputed[]; points: AnomalyPoint[] } {
+  zThreshold = 2.0,
+  enableStaticRedline = true
+): { monthly: OlistMonthlyComputed[]; points: AnomalyPoint[]; ruleMeta: AnomalyRuleMeta } {
   const monthly = computeOlistMonthly(bundle);
   const periods = monthly.map((m) => m.order_month);
   const values = monthly.map((m) => m[metricKey]);
-  const absThreshold = metricKey === 'avg_score' ? 0.15 : 2.5;
+  const ruleMeta = getOlistRuleMeta(metricKey, zThreshold);
   return {
     monthly,
-    points: detectAnomalies(periods, values, { zThreshold, absThreshold }),
+    ruleMeta,
+    points: detectAnomalies(periods, values, {
+      zThreshold,
+      absThreshold: ruleMeta.absThreshold,
+      enableStaticRedline,
+      staticHigh: ruleMeta.staticHigh,
+      staticLow: ruleMeta.staticLow,
+    }),
   };
 }
 
 export function diagnoseOlistMonth(
   bundle: OlistCompactBundle,
   monthId: string,
-  zThreshold = 2.0
+  zThreshold = 2.0,
+  enableStaticRedline = false
 ): OlistFactLedger {
   const monthly = computeOlistMonthly(bundle);
   const periods = monthly.map((m) => m.order_month);
@@ -411,14 +588,8 @@ export function diagnoseOlistMonth(
   const r0 = idx > 0 ? monthly[idx - 1] : monthly[0];
   const r1 = monthly[idx];
 
-  const anomBad = detectAnomalies(periods, monthly.map((m) => m.bad_rate_pct), {
-    zThreshold,
-    absThreshold: 2.5,
-  })[idx];
-  const anomDelay = detectAnomalies(periods, monthly.map((m) => m.delay_rate_pct), {
-    zThreshold,
-    absThreshold: 2.5,
-  })[idx];
+  const anomBad = getOlistAnomalySeries(bundle, 'bad_rate_pct', zThreshold, enableStaticRedline).points[idx];
+  const anomDelay = getOlistAnomalySeries(bundle, 'delay_rate_pct', zThreshold, enableStaticRedline).points[idx];
 
   const threeWay = additiveDecompose(
     [

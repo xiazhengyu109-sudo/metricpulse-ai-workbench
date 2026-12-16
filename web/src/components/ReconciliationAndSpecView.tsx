@@ -1,5 +1,8 @@
-import { CheckCircle2, Database, AlertCircle, Scale } from 'lucide-react';
+import { CheckCircle2, Database, AlertCircle, Scale, ExternalLink } from 'lucide-react';
 import proofRaw from '../data/reconciliation_proof.json';
+
+const REPO_URL = 'https://github.com/xiazhengyu109-sudo/metricpulse-ai-workbench';
+const PORTFOLIO_1_URL = 'https://xiazhengyu109-sudo.github.io/olist-experience-governance/';
 
 interface ReconciliationProof {
   verified_at: string;
@@ -36,9 +39,47 @@ export function ReconciliationAndSpecView() {
               </p>
             </div>
           </div>
-          <span className="px-2.5 py-1 text-xs font-mono-num font-bold rounded bg-[#F0FDFA] text-[#0F766E] border border-[#0F766E]/30">
-            {proof.passed_checks}/{proof.total_checks} 项 0.00 误差通过
-          </span>
+          <div className="flex flex-wrap items-center gap-2">
+            <span className="px-2.5 py-1 text-xs font-mono-num font-bold rounded bg-[#F0FDFA] text-[#0F766E] border border-[#0F766E]/30">
+              {proof.passed_checks}/{proof.total_checks} 项 0.00 误差通过
+            </span>
+            <a
+              href={`${REPO_URL}/blob/main/data_pipeline/02_build_olist_cube_and_reconcile.py`}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="px-2.5 py-1 text-xs rounded border border-[#D6D3CB] bg-white hover:bg-[#F3F1EC] text-[#1D4ED8] inline-flex items-center gap-1 font-medium"
+            >
+              SQL 对账脚本
+              <ExternalLink className="w-3 h-3" />
+            </a>
+            <a
+              href={`${REPO_URL}/blob/main/web/src/engine/engine.test.ts`}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="px-2.5 py-1 text-xs rounded border border-[#D6D3CB] bg-white hover:bg-[#F3F1EC] text-[#1D4ED8] inline-flex items-center gap-1 font-medium"
+            >
+              Vitest 单测源码
+              <ExternalLink className="w-3 h-3" />
+            </a>
+            <a
+              href={`${REPO_URL}/blob/main/docs/01_prd_and_architecture.md`}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="px-2.5 py-1 text-xs rounded border border-[#D6D3CB] bg-white hover:bg-[#F3F1EC] text-[#1D4ED8] inline-flex items-center gap-1 font-medium"
+            >
+              PRD 架构文档
+              <ExternalLink className="w-3 h-3" />
+            </a>
+            <a
+              href={PORTFOLIO_1_URL}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="px-2.5 py-1 text-xs rounded border border-[#D6D3CB] bg-white hover:bg-[#F3F1EC] text-[#0F766E] inline-flex items-center gap-1 font-medium"
+            >
+              作品 1 Olist 主页
+              <ExternalLink className="w-3 h-3" />
+            </a>
+          </div>
         </div>
 
         <div className="overflow-x-auto">
@@ -99,10 +140,10 @@ export function ReconciliationAndSpecView() {
           </div>
           <ul className="text-xs text-[#374151] space-y-2 leading-relaxed list-disc pl-4">
             <li>
-              <b>连续危机月的滚动基线污染（Baseline Poisoning）</b>：在真实 Olist 上，2017-11 ～ 2018-02 连续高延迟会把 4 期滚动中位数和离散度撑大，导致 2018-03 延迟率 Z-score 被压低。生产环境需叠加静态业务红线（如延迟率 &gt; 10% 强制告警）或同比季节基线（STL）兜底。
+              <b>连续危机月的滚动基线污染（已上线双轨静态红线兜底）</b>：在真实 Olist 上，2017-11 ～ 2018-02 连续高延迟会撑大 4 期滚动基线，导致纯 Z-score 漏掉 2018-03 延迟率；现已在工作台雷达图中上线<b>「动态基线 + 静态业务红线（延迟率 ≥ 10%）」双轨开关</b>，可直观对比开启前后的拦截差异。
             </li>
             <li>
-              <b>数字防幻觉校验器的实体错配边界</b>：正则+子句窗口校验可拦截 95%+ 捏造/算错数字，但遇到复杂长句跨子句指代时仍会出现少量实体错配预警或误报；高敏感财务对外汇报应使用结构化模板直接绑定字段，而非仅靠后置正则检查。
+              <b>数字防幻觉校验器的边界（已补强量纲隔离）</b>：已按量纲隔离（% 仅核验比率字段、金额仅核验金额字段）并区分近似取整与真幻觉，压低跨字段数值碰撞；但高敏感对外财务报表仍应采用结构化字段模板直出 + 人工终审，而非仅靠后置正则校验。
             </li>
             <li>
               <b>归因仅代表数学贡献，不等价于严格因果</b>：LMDI 与 Kitagawa 给出的是无残差的数学分摊结果（例如定位到某渠道转化下滑），真正查清“为什么转化跌了（竞品降价 / 主播换人 / 支付报错）”仍需业务同学结合日志与灰度实验闭环验证。

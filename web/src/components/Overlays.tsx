@@ -1,8 +1,19 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { X, Copy, Check, KeyRound, Server, Sparkles, BookOpen, Bell } from 'lucide-react';
 import { METRIC_DICTIONARY } from '../data/metricDictionary';
 import type { AgentDiagnosisOutput, LlmRuntimeConfig } from '../engine/types';
-import { buildFeishuWebhookPayload, CAUSE_CODE_LABELS } from '../engine/agentOrchestrator';
+import { buildFeishuWebhookPayload, CAUSE_CODE_LABELS, humanizeBusinessMemo } from '../engine/agentOrchestrator';
+
+function useEscapeToClose(open: boolean, onClose: () => void) {
+  useEffect(() => {
+    if (!open) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') onClose();
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [open, onClose]);
+}
 
 export function MetricDictionaryDrawer({
   open,
@@ -14,6 +25,7 @@ export function MetricDictionaryDrawer({
   onClose: () => void;
 }) {
   const [copiedKey, setCopiedKey] = useState<string | null>(null);
+  useEscapeToClose(open, onClose);
   if (!open) return null;
 
   const sorted = [...METRIC_DICTIONARY].sort((a, b) =>
@@ -117,6 +129,7 @@ export function LlmSettingsModal({
 }) {
   const [draft, setDraft] = useState<LlmRuntimeConfig>(config);
   const [proxyStatus, setProxyStatus] = useState<string | null>(null);
+  useEscapeToClose(open, onClose);
 
   if (!open) return null;
 
@@ -143,7 +156,7 @@ export function LlmSettingsModal({
         onClick={(e) => e.stopPropagation()}
       >
         <div className="flex items-center justify-between pb-2.5 border-b border-[#ECEAE4]">
-          <h3 className="text-sm font-bold text-[#141517]">大模型运行模式配置（双模式无缝切换）</h3>
+          <h3 className="text-sm font-bold text-[#141517]">大模型运行模式配置（三种模式无缝切换）</h3>
           <button type="button" onClick={onClose} className="p-1 rounded hover:bg-[#F3F1EC] cursor-pointer">
             <X className="w-4 h-4 text-[#5A606B]" />
           </button>
@@ -288,6 +301,7 @@ export function AlertCardModal({
   onClose: () => void;
 }) {
   const [copied, setCopied] = useState(false);
+  useEscapeToClose(open, onClose);
   if (!open || !output) return null;
 
   const payload = buildFeishuWebhookPayload(ledger, output);
@@ -337,7 +351,7 @@ export function AlertCardModal({
             </div>
             <div>
               <div className="font-semibold text-[#141517] mb-1">AI 诊断摘要（已核验确定性账本）</div>
-              <p className="text-[#374151] leading-relaxed">{output.memo}</p>
+              <p className="text-[#374151] leading-relaxed">{humanizeBusinessMemo(output.memo)}</p>
             </div>
             <div className="pt-2 border-t border-[#ECEAE4] text-[11px] text-[#6B7280] flex justify-between">
               <span>辛普森护栏：{output.simpson_detected ? '已触发' : '未触发'}</span>
