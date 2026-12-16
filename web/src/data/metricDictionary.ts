@@ -1,6 +1,6 @@
 export interface MetricSpec {
   key: string;
-  dataset: 'domestic' | 'olist';
+  dataset: 'domestic' | 'olist' | 'custom';
   name: string;
   unit: string;
   category: string;

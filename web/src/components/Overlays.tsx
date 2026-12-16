@@ -1,7 +1,12 @@
 import { useEffect, useState } from 'react';
 import { X, Copy, Check, KeyRound, Server, Sparkles, BookOpen, Bell } from 'lucide-react';
-import { METRIC_DICTIONARY } from '../data/metricDictionary';
-import type { AgentDiagnosisOutput, LlmRuntimeConfig } from '../engine/types';
+import { METRIC_DICTIONARY, type MetricSpec } from '../data/metricDictionary';
+import type {
+  AgentDiagnosisOutput,
+  CustomCsvSchema,
+  DatasetMode,
+  LlmRuntimeConfig,
+} from '../engine/types';
 import { buildFeishuWebhookPayload, CAUSE_CODE_LABELS, humanizeBusinessMemo } from '../engine/agentOrchestrator';
 
 function useEscapeToClose(open: boolean, onClose: () => void) {
@@ -15,22 +20,139 @@ function useEscapeToClose(open: boolean, onClose: () => void) {
   }, [open, onClose]);
 }
 
+export interface CustomCsvDictContext {
+  fileName: string;
+  schema: CustomCsvSchema;
+  rowCount: number;
+  periodCount: number;
+  zThreshold: number;
+}
+
+function formatSqlIdentifier(col: string): string {
+  return /^[A-Za-z_][A-Za-z0-9_]*$/.test(col) ? col : `[${col}]`;
+}
+
+function buildCustomMetricSpec(ctx: CustomCsvDictContext): MetricSpec {
+  const dCol = formatSqlIdentifier(ctx.schema.dateCol);
+  const mCol = formatSqlIdentifier(ctx.schema.metricCol);
+  const dimCol = formatSqlIdentifier(ctx.schema.dimCol);
+  const sameDimAsDate = ctx.schema.dimCol === ctx.schema.dateCol;
+
+  return {
+    key: ctx.schema.metricCol,
+    dataset: 'custom',
+    name: `${ctx.schema.metricCol}（${ctx.fileName}）`,
+    unit: '原始数值列',
+    category: '自定义 CSV · 运行时自动同步',
+    formula: `当期汇总 = SUM(${ctx.schema.metricCol})，按时间列「${ctx.schema.dateCol}」聚合（共 ${ctx.rowCount} 行 / ${ctx.periodCount} 个周期）`,
+    denominatorRule:
+      'CSV 仅提供原始明细列，系统不预置业务扣减或分子/分母口径；严格按表内原值直接求和，不做无依据的漏斗或毛利推算。',
+    decompMethod: `前 4 期滚动中位数基线 + 鲁棒 Z-score（|Z| ≥ ${ctx.zThreshold.toFixed(1)} 且偏离 ≥ 10%）+ 按「${ctx.schema.dimCol}」单维度增量贡献拆解（Δ维度 / Δ总计）`,
+    sqlTemplate: sameDimAsDate
+      ? `-- 按当前自定义 CSV 列映射自动生成（来源：${ctx.fileName}）\nSELECT ${dCol},\n       SUM(${mCol}) AS metric_total,\n       COUNT(*) AS row_cnt\nFROM custom_uploaded_csv\nGROUP BY ${dCol}\nORDER BY ${dCol};`
+      : `-- 按当前自定义 CSV 列映射自动生成（来源：${ctx.fileName}）\nSELECT ${dCol}, ${dimCol},\n       SUM(${mCol}) AS metric_total,\n       COUNT(*) AS row_cnt\nFROM custom_uploaded_csv\nGROUP BY ${dCol}, ${dimCol}\nORDER BY ${dCol}, metric_total DESC;`,
+    caveat: `若「${ctx.schema.metricCol}」属于转化率、客单价、毛利率等比率型指标，直接 SUM 会导致口径失真；分析比率类指标时请改传分子列与分母列后再算加权比率。`,
+  };
+}
+
 export function MetricDictionaryDrawer({
   open,
+  datasetMode,
   activeMetricKey,
+  customContext,
   onClose,
 }: {
   open: boolean;
+  datasetMode: DatasetMode;
   activeMetricKey: string | null;
+  customContext?: CustomCsvDictContext;
   onClose: () => void;
 }) {
   const [copiedKey, setCopiedKey] = useState<string | null>(null);
   useEscapeToClose(open, onClose);
   if (!open) return null;
 
-  const sorted = [...METRIC_DICTIONARY].sort((a, b) =>
-    a.key === activeMetricKey ? -1 : b.key === activeMetricKey ? 1 : 0
-  );
+  const isContextScoped = activeMetricKey !== null;
+
+  const primaryCards: MetricSpec[] = (() => {
+    if (!isContextScoped) return [];
+    if (datasetMode === 'custom' && customContext) {
+      return [buildCustomMetricSpec(customContext)];
+    }
+    return METRIC_DICTIONARY.filter((m) => m.dataset === datasetMode).sort((a, b) =>
+      a.key === activeMetricKey ? -1 : b.key === activeMetricKey ? 1 : 0
+    );
+  })();
+
+  const referenceCards: MetricSpec[] = isContextScoped
+    ? METRIC_DICTIONARY.filter((m) => m.dataset !== datasetMode)
+    : METRIC_DICTIONARY;
+
+  const renderCard = (m: MetricSpec, highlighted: boolean) => {
+    const cardId = `${m.dataset}-${m.key}`;
+    const datasetBadge =
+      m.dataset === 'domestic'
+        ? '国内沙盒'
+        : m.dataset === 'olist'
+        ? 'Olist 真实库'
+        : '自定义 CSV';
+
+    return (
+      <div
+        key={cardId}
+        className={`sheet-card p-4 space-y-2 ${highlighted ? 'ring-2 ring-[#1D4ED8]' : ''}`}
+      >
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <span className="text-xs font-bold text-[#141517]">{m.name}</span>
+            <span
+              className={`ml-2 text-[10px] font-mono-num px-1.5 py-0.5 rounded ${
+                m.dataset === 'custom'
+                  ? 'bg-[#EFF6FF] text-[#1D4ED8] border border-[#1D4ED8]/20'
+                  : 'bg-[#F3F1EC] text-[#5A606B]'
+              }`}
+            >
+              {datasetBadge} · {m.unit}
+            </span>
+          </div>
+          <span className="text-[11px] text-[#1D4ED8] font-medium">{m.category}</span>
+        </div>
+        <div className="text-xs space-y-1 text-[#374151]">
+          <div>
+            <b className="text-[#141517]">数学公式：</b>
+            <span className="font-mono-num">{m.formula}</span>
+          </div>
+          <div>
+            <b className="text-[#141517]">分母/聚合规则：</b>
+            {m.denominatorRule}
+          </div>
+          <div>
+            <b className="text-[#141517]">确定性拆解方式：</b>
+            {m.decompMethod}
+          </div>
+          <div className="text-[#B45309]">
+            <b>业务避坑提示：</b>
+            {m.caveat}
+          </div>
+        </div>
+        <div className="rounded bg-[#141517] text-[#E5E7EB] p-2.5 relative">
+          <button
+            type="button"
+            onClick={() => {
+              navigator.clipboard.writeText(m.sqlTemplate);
+              setCopiedKey(cardId);
+              setTimeout(() => setCopiedKey(null), 1500);
+            }}
+            className="absolute top-2 right-2 text-[10px] px-1.5 py-0.5 rounded bg-white/10 hover:bg-white/20 text-white flex items-center gap-1 cursor-pointer"
+          >
+            {copiedKey === cardId ? <Check className="w-3 h-3" /> : <Copy className="w-3 h-3" />}
+            SQL
+          </button>
+          <pre className="text-[11px] font-mono-num overflow-x-auto pr-12">{m.sqlTemplate}</pre>
+        </div>
+      </div>
+    );
+  };
 
   return (
     <div className="fixed inset-0 z-50 flex justify-end bg-black/35 no-print" onClick={onClose}>
@@ -44,7 +166,7 @@ export function MetricDictionaryDrawer({
             <div>
               <h2 className="text-sm font-bold text-[#141517]">指标口径字典与 SQL 血缘溯源</h2>
               <p className="text-[11px] text-[#5A606B]">
-                显式定义分子分母、拆解算法选择与常见口径避坑（消除黑盒口径歧义）
+                显式定义分子分母、拆解算法与避坑边界（自定义 CSV 按当前列映射自动生成运行时口径）
               </p>
             </div>
           </div>
@@ -58,58 +180,30 @@ export function MetricDictionaryDrawer({
         </div>
 
         <div className="flex-1 overflow-y-auto p-4 space-y-3">
-          {sorted.map((m) => {
-            const highlighted = m.key === activeMetricKey;
-            return (
-              <div
-                key={`${m.dataset}-${m.key}`}
-                className={`sheet-card p-4 space-y-2 ${highlighted ? 'ring-2 ring-[#1D4ED8]' : ''}`}
-              >
-                <div className="flex items-center justify-between gap-2">
-                  <div>
-                    <span className="text-xs font-bold text-[#141517]">{m.name}</span>
-                    <span className="ml-2 text-[10px] font-mono-num px-1.5 py-0.5 rounded bg-[#F3F1EC] text-[#5A606B]">
-                      {m.dataset === 'domestic' ? '国内沙盒' : 'Olist 真实库'} · {m.unit}
-                    </span>
-                  </div>
-                  <span className="text-[11px] text-[#1D4ED8] font-medium">{m.category}</span>
-                </div>
-                <div className="text-xs space-y-1 text-[#374151]">
-                  <div>
-                    <b className="text-[#141517]">数学公式：</b>
-                    <span className="font-mono-num">{m.formula}</span>
-                  </div>
-                  <div>
-                    <b className="text-[#141517]">分母/聚合规则：</b>
-                    {m.denominatorRule}
-                  </div>
-                  <div>
-                    <b className="text-[#141517]">确定性拆解方式：</b>
-                    {m.decompMethod}
-                  </div>
-                  <div className="text-[#B45309]">
-                    <b>业务避坑提示：</b>
-                    {m.caveat}
-                  </div>
-                </div>
-                <div className="rounded bg-[#141517] text-[#E5E7EB] p-2.5 relative">
-                  <button
-                    type="button"
-                    onClick={() => {
-                      navigator.clipboard.writeText(m.sqlTemplate);
-                      setCopiedKey(m.key);
-                      setTimeout(() => setCopiedKey(null), 1500);
-                    }}
-                    className="absolute top-2 right-2 text-[10px] px-1.5 py-0.5 rounded bg-white/10 hover:bg-white/20 text-white flex items-center gap-1 cursor-pointer"
-                  >
-                    {copiedKey === m.key ? <Check className="w-3 h-3" /> : <Copy className="w-3 h-3" />}
-                    SQL
-                  </button>
-                  <pre className="text-[11px] font-mono-num overflow-x-auto pr-12">{m.sqlTemplate}</pre>
-                </div>
+          {primaryCards.length > 0 && (
+            <>
+              <div className="text-[11px] font-semibold text-[#5A606B] px-0.5">
+                当前数据源口径（
+                {datasetMode === 'domestic'
+                  ? '国内电商评测沙盒'
+                  : datasetMode === 'olist'
+                  ? '真实 Olist 9.9 万单'
+                  : '自定义 CSV · 动态生成'}
+                ）
               </div>
-            );
-          })}
+              {primaryCards.map((m) =>
+                renderCard(
+                  m,
+                  m.dataset === 'custom' ||
+                    (m.dataset === datasetMode && m.key === activeMetricKey)
+                )
+              )}
+              <div className="pt-2 border-t border-[#E4E1DA] text-[11px] font-semibold text-[#7A818D] px-0.5">
+                其他内置场景参考口径
+              </div>
+            </>
+          )}
+          {referenceCards.map((m) => renderCard(m, false))}
         </div>
       </div>
     </div>

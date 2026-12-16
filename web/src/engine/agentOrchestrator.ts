@@ -131,6 +131,8 @@ export function humanizeBusinessMemo(text: string): string {
     .replace(/\bbad_gmv\b/gi, '受损 GMV')
     .replace(/\bz_score\b/gi, '滚动 Z 值')
     .replace(/\bCOGS\b/g, '货品成本')
+    .replace(/\bANOMALY_HIGH\b/g, '高位异动')
+    .replace(/\bANOMALY_LOW\b/g, '低位异动')
     .replace(/\bNORMAL\b/g, '常态区间');
 }
 
@@ -686,7 +688,34 @@ export async function runAgentDiagnosis(params: {
   // Mode A1: Recorded authentic DeepSeek API snapshot (when matching a recorded scenario and NOT an unrecorded custom question)
   const snapshot = traceKey ? RECORDED_TRACES[traceKey] : undefined;
   if (snapshot && datasetMode !== 'custom') {
-    const cleanMemo = humanizeBusinessMemo(snapshot.memo);
+    let cleanMemo = humanizeBusinessMemo(snapshot.memo);
+    const notices: string[] = [];
+
+    if (isUserSubmittedCustomQuery) {
+      notices.push(
+        `当前为免 Key 实测快照模式，已匹配 ${ledger.period} 实测诊断轨迹回放；如需针对自由措辞实时调用大模型，请点右上角切换 BYOK 或本地安全代理。`
+      );
+    }
+
+    // Keep S2 live dual-track engine and S4 recorded snapshot 100% consistent when static redline or lower Z threshold elevates Olist delay_rate
+    if (
+      ledger.dataset === 'olist_real' &&
+      ledger.anomalies.delay_rate_pct.status === 'ANOMALY_HIGH' &&
+      /z=1\.83[，,\s]*常态区间/.test(cleanMemo)
+    ) {
+      const trig = ledger.anomalies.delay_rate_pct.trigger_reason;
+      const replacement =
+        trig === 'STATIC_REDLINE'
+          ? 'z=1.83，纯动态基线受连续危机污染未触警、已由静态红线兜底升级为高位异动'
+          : 'z=1.83，已触发高位异动';
+      cleanMemo = cleanMemo.replace(/z=1\.83[，,\s]*常态区间/g, replacement);
+      notices.push(
+        trig === 'STATIC_REDLINE'
+          ? '双轨同步说明：原实测快照录制于纯动态基线模式；当前已开启「静态红线兜底」，S2 与正文已同步将延迟率升级为高位异动（取消勾选上方红线开关即可对比纯动态结果）。'
+          : '阈值同步说明：当前 Z 阈值设置已将延迟率判定为高位异动，正文状态已与左栏 S2 实时引擎保持一致。'
+      );
+    }
+
     const grounding = verifyNumericGrounding(cleanMemo, ledger.numeric_whitelist);
     return {
       runtimeMode: 'snapshot',
@@ -696,9 +725,7 @@ export async function runAgentDiagnosis(params: {
       cause_code: snapshot.pred_cause_code,
       simpson_detected: snapshot.pred_simpson,
       memo: cleanMemo,
-      modeNotice: isUserSubmittedCustomQuery
-        ? `当前为免 Key 实测快照模式，已匹配 ${ledger.period} 实测诊断轨迹回放；如需针对自由措辞实时调用大模型，请点右上角切换 BYOK 或本地安全代理。`
-        : undefined,
+      modeNotice: notices.length > 0 ? notices.join(' ') : undefined,
       grounding,
       steps: buildBaseSteps(
         cleanMemo,

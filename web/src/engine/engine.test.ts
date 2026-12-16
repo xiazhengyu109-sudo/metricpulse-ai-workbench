@@ -234,4 +234,37 @@ describe('Guardrails: LMDI Negative Guard, Grounding Verifier & Custom CSV', () 
     const check = verifyNumericGrounding('其余品类降幅均<5%，轻食主食拖累显著。', w20.numeric_whitelist);
     expect(check.total_claims).toBe(0); // qualitative bound <5% is cleanly skipped, never falsely grounded
   });
+
+  it('Keeps Olist 2018-03 S2 dual-track engine and S4 snapshot memo 100% consistent with 0 ungrounded claims', async () => {
+    const route = {
+      period: '2018-03',
+      focusMetric: 'bad_rate_pct',
+      matchedBy: '测试',
+      outOfScope: false,
+      lookupMetric: null,
+    };
+    const cfg = { mode: 'snapshot' as const, apiKey: '', baseUrl: '', model: 'deepseek-chat', proxyUrl: '' };
+
+    const withRedline = await runAgentDiagnosis({
+      datasetMode: 'olist',
+      question: 'Olist 2018-03 归因',
+      ledger: diagnoseOlistMonth(olistBundle, '2018-03', 2.0, true),
+      route,
+      llmConfig: cfg,
+    });
+    expect(withRedline.memo).not.toContain('ANOMALY_HIGH');
+    expect(withRedline.memo).toContain('静态红线兜底升级为高位异动');
+    expect(withRedline.grounding.ungrounded_claims).toBe(0);
+    expect(withRedline.grounding.grounding_score_pct).toBe(100);
+
+    const pureDynamic = await runAgentDiagnosis({
+      datasetMode: 'olist',
+      question: 'Olist 2018-03 归因',
+      ledger: diagnoseOlistMonth(olistBundle, '2018-03', 2.0, false),
+      route,
+      llmConfig: cfg,
+    });
+    expect(pureDynamic.memo).toContain('z=1.83，常态区间');
+    expect(pureDynamic.grounding.ungrounded_claims).toBe(0);
+  });
 });

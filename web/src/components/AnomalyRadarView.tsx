@@ -7,6 +7,8 @@ import {
   AlertTriangle,
   CheckCircle2,
   Shield,
+  TrendingUp,
+  TrendingDown,
 } from 'lucide-react';
 import type {
   AnomalyPoint,
@@ -60,6 +62,18 @@ function fmtCurrency(val: number, currency = '¥'): string {
     return `${currency}${(val / 10000).toFixed(2)}万`;
   }
   return `${currency}${val.toLocaleString('zh-CN', { maximumFractionDigits: 2 })}`;
+}
+
+function formatTriggerTooltip(label: string, pt: AnomalyPoint): string {
+  const reason =
+    pt.trigger_reason === 'BOTH'
+      ? '动态基线 Z-score + 静态红线双命中'
+      : pt.trigger_reason === 'STATIC_REDLINE'
+      ? '静态业务红线兜底命中'
+      : pt.trigger_reason === 'Z_SCORE'
+      ? '前 4 期滚动基线 Z-score + 偏离幅度双命中'
+      : '常态波动';
+  return `${label}｜Z=${pt.z_score}｜触发：${reason}`;
 }
 
 export function AnomalyRadarView({
@@ -382,7 +396,7 @@ export function AnomalyRadarView({
               title: '成交额 (GMV)',
               value: fmtCurrency(ledger.headline.gmv),
               delta: `${(ledger.headline.gmv_wow_pct ?? 0) > 0 ? '+' : ''}${ledger.headline.gmv_wow_pct ?? 0}%`,
-              status: ledger.anomalies.gmv.status,
+              anomaly: ledger.anomalies.gmv,
               sub: `客单 ¥${ledger.headline.aov.toFixed(1)} · Z=${ledger.anomalies.gmv.z_score}`,
             },
             {
@@ -390,7 +404,7 @@ export function AnomalyRadarView({
               title: '营销后贡献净利',
               value: fmtCurrency(ledger.headline.net_contrib_profit),
               delta: `${(ledger.headline.profit_wow_pct ?? 0) > 0 ? '+' : ''}${ledger.headline.profit_wow_pct ?? 0}%`,
-              status: ledger.anomalies.net_contrib_profit.status,
+              anomaly: ledger.anomalies.net_contrib_profit,
               sub: `毛利率 ${ledger.headline.gross_margin_pct}% · Z=${ledger.anomalies.net_contrib_profit.z_score}`,
             },
             {
@@ -398,7 +412,7 @@ export function AnomalyRadarView({
               title: '点击→支付转化率',
               value: `${ledger.headline.pay_cvr_pct.toFixed(2)}%`,
               delta: `${ledger.headline.pay_cvr_delta_pp > 0 ? '+' : ''}${ledger.headline.pay_cvr_delta_pp.toFixed(2)} pp`,
-              status: ledger.anomalies.pay_cvr.status,
+              anomaly: ledger.anomalies.pay_cvr,
               sub:
                 ledger.simpson_paradox_alerts.length > 0
                   ? '已触发辛普森悖论护栏'
@@ -409,12 +423,12 @@ export function AnomalyRadarView({
               title: '全盘投放 ROI',
               value: `${ledger.headline.roi.toFixed(2)}x`,
               delta: `${ledger.headline.roi - ledger.headline.roi_prev >= 0 ? '+' : ''}${(ledger.headline.roi - ledger.headline.roi_prev).toFixed(2)}`,
-              status: ledger.anomalies.roi.status,
+              anomaly: ledger.anomalies.roi,
               sub: `投放 ${fmtCurrency(ledger.headline.ad_spend)} · 补贴 ${fmtCurrency(ledger.headline.discount)}`,
             },
           ].map((kpi) => {
             const active = focusMetric === kpi.key;
-            const isAlert = kpi.status !== 'NORMAL';
+            const status = kpi.anomaly.status;
             return (
               <div
                 key={kpi.key}
@@ -444,9 +458,9 @@ export function AnomalyRadarView({
                   </span>
                   <span
                     className={`text-xs font-semibold font-mono-num px-1.5 py-0.5 rounded shrink-0 ${
-                      kpi.status === 'ANOMALY_LOW'
+                      status === 'ANOMALY_LOW'
                         ? 'bg-[#FDF2F2] text-[#C82333]'
-                        : kpi.status === 'ANOMALY_HIGH'
+                        : status === 'ANOMALY_HIGH'
                         ? 'bg-[#FEF7EC] text-[#B45309]'
                         : 'bg-[#F3F4F6] text-[#374151]'
                     }`}
@@ -464,7 +478,22 @@ export function AnomalyRadarView({
                   >
                     {kpi.sub}
                   </span>
-                  {isAlert && <AlertTriangle className="w-3.5 h-3.5 text-[#C82333] shrink-0" />}
+                  {status === 'ANOMALY_LOW' && (
+                    <span
+                      title={formatTriggerTooltip('负向跌破警报', kpi.anomaly)}
+                      className="inline-flex items-center shrink-0"
+                    >
+                      <AlertTriangle className="w-3.5 h-3.5 text-[#C82333]" />
+                    </span>
+                  )}
+                  {status === 'ANOMALY_HIGH' && (
+                    <span
+                      title={formatTriggerTooltip('正向冲高异动（建议核查突增来源）', kpi.anomaly)}
+                      className="inline-flex items-center shrink-0"
+                    >
+                      <TrendingUp className="w-3.5 h-3.5 text-[#B45309]" />
+                    </span>
+                  )}
                 </div>
               </div>
             );
@@ -480,7 +509,18 @@ export function AnomalyRadarView({
               title: '1-2 星差评率',
               value: `${ledger.headline.bad_rate_pct.toFixed(2)}%`,
               delta: `${ledger.headline.bad_rate_delta_pp > 0 ? '+' : ''}${ledger.headline.bad_rate_delta_pp.toFixed(2)} pp`,
-              alert: ledger.anomalies.bad_rate_pct.status !== 'NORMAL',
+              tone:
+                ledger.anomalies.bad_rate_pct.status === 'ANOMALY_HIGH'
+                  ? ('danger' as const)
+                  : ledger.anomalies.bad_rate_pct.status === 'ANOMALY_LOW'
+                  ? ('improve' as const)
+                  : ('neutral' as const),
+              tooltip:
+                ledger.anomalies.bad_rate_pct.status === 'ANOMALY_HIGH'
+                  ? formatTriggerTooltip('差评率飙升警报', ledger.anomalies.bad_rate_pct)
+                  : ledger.anomalies.bad_rate_pct.status === 'ANOMALY_LOW'
+                  ? formatTriggerTooltip('差评率大幅回落（正向改善）', ledger.anomalies.bad_rate_pct)
+                  : '',
               sub: `上月 ${ledger.headline.bad_rate_prev_pct.toFixed(2)}% · 有效评 ${ledger.headline.reviewed_orders.toLocaleString()} 单`,
             },
             {
@@ -488,7 +528,18 @@ export function AnomalyRadarView({
               title: '妥投自然日延迟率',
               value: `${ledger.headline.delay_rate_pct.toFixed(2)}%`,
               delta: `均超期 ${ledger.headline.avg_delay_days_when_delayed.toFixed(2)} 天`,
-              alert: ledger.anomalies.delay_rate_pct.status !== 'NORMAL',
+              tone:
+                ledger.anomalies.delay_rate_pct.status === 'ANOMALY_HIGH'
+                  ? ('danger' as const)
+                  : ledger.anomalies.delay_rate_pct.status === 'ANOMALY_LOW'
+                  ? ('improve' as const)
+                  : ('neutral' as const),
+              tooltip:
+                ledger.anomalies.delay_rate_pct.status === 'ANOMALY_HIGH'
+                  ? formatTriggerTooltip('延迟率飙升警报', ledger.anomalies.delay_rate_pct)
+                  : ledger.anomalies.delay_rate_pct.status === 'ANOMALY_LOW'
+                  ? formatTriggerTooltip('延迟率大幅回落（正向改善）', ledger.anomalies.delay_rate_pct)
+                  : '',
               sub:
                 ledger.anomalies.delay_rate_pct.trigger_reason === 'STATIC_REDLINE'
                   ? '静态红线 ≥10% 兜底命中（治基线污染）'
@@ -499,7 +550,11 @@ export function AnomalyRadarView({
               title: '当月平均体验分',
               value: `${ledger.headline.avg_score.toFixed(2)}`,
               delta: `准时差评 ${ledger.headline.ontime_bad_internal_pct.toFixed(2)}%`,
-              alert: ledger.headline.avg_score <= 3.9,
+              tone: ledger.headline.avg_score <= 3.9 ? ('danger' as const) : ('neutral' as const),
+              tooltip:
+                ledger.headline.avg_score <= 3.9
+                  ? '体验分跌破 3.90 业务红线'
+                  : '',
               sub: `满分 5.0 · 上月 ${ledger.headline.avg_score_prev.toFixed(2)}`,
             },
             {
@@ -507,7 +562,8 @@ export function AnomalyRadarView({
               title: '当月受差评波及 GMV',
               value: fmtCurrency(ledger.headline.bad_gmv, 'R$ '),
               delta: `占当月 ${((ledger.headline.bad_gmv / ledger.headline.product_gmv) * 100).toFixed(1)}%`,
-              alert: false,
+              tone: 'neutral' as const,
+              tooltip: '',
               sub: `当月商品 GMV ${fmtCurrency(ledger.headline.product_gmv, 'R$ ')}`,
             },
           ].map((kpi, idx) => (
@@ -536,13 +592,29 @@ export function AnomalyRadarView({
                 <span className="text-lg sm:text-xl font-bold font-mono-num text-[#141517]">{kpi.value}</span>
                 <span
                   className={`text-xs font-semibold font-mono-num px-1.5 py-0.5 rounded shrink-0 ${
-                    kpi.alert ? 'bg-[#FDF2F2] text-[#C82333]' : 'bg-[#F3F4F6] text-[#374151]'
+                    kpi.tone === 'danger'
+                      ? 'bg-[#FDF2F2] text-[#C82333]'
+                      : kpi.tone === 'improve'
+                      ? 'bg-[#F0FDFA] text-[#0F766E]'
+                      : 'bg-[#F3F4F6] text-[#374151]'
                   }`}
                 >
                   {kpi.delta}
                 </span>
               </div>
-              <div className="mt-1.5 text-[11px] text-[#6B7280] truncate">{kpi.sub}</div>
+              <div className="mt-1.5 flex items-center justify-between gap-1 text-[11px]">
+                <span className="text-[#6B7280] truncate">{kpi.sub}</span>
+                {kpi.tone === 'danger' && (
+                  <span title={kpi.tooltip} className="inline-flex items-center shrink-0">
+                    <AlertTriangle className="w-3.5 h-3.5 text-[#C82333]" />
+                  </span>
+                )}
+                {kpi.tone === 'improve' && (
+                  <span title={kpi.tooltip} className="inline-flex items-center shrink-0">
+                    <TrendingDown className="w-3.5 h-3.5 text-[#0F766E]" />
+                  </span>
+                )}
+              </div>
             </div>
           ))}
         </div>
@@ -551,7 +623,18 @@ export function AnomalyRadarView({
       {ledger.dataset === 'custom_csv' && (
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
           <div className="sheet-card p-3.5">
-            <div className="text-xs text-[#5A606B]">当期汇总 ({ledger.schema.metricCol})</div>
+            <div className="flex items-center justify-between gap-1">
+              <span className="text-xs text-[#5A606B] truncate">当期汇总 ({ledger.schema.metricCol})</span>
+              <button
+                type="button"
+                onClick={() => onOpenMetricDoc(ledger.schema.metricCol)}
+                title="查看当前 CSV 运行时口径与动态 SQL"
+                className="text-[11px] text-[#1D4ED8] hover:underline flex items-center gap-0.5 cursor-pointer shrink-0"
+              >
+                <BookOpen className="w-3 h-3" />
+                口径
+              </button>
+            </div>
             <div className="mt-1 text-xl font-bold font-mono-num">
               {ledger.headline.metric_curr.toLocaleString('zh-CN')}
             </div>
@@ -573,10 +656,21 @@ export function AnomalyRadarView({
           <div className="sheet-card p-3.5">
             <div className="text-xs text-[#5A606B]">异动判定状态</div>
             <div className="mt-1 flex items-center gap-2">
-              {ledger.anomaly.status !== 'NORMAL' ? (
-                <span className="inline-flex items-center gap-1 text-sm font-bold text-[#C82333]">
+              {ledger.anomaly.status === 'ANOMALY_LOW' ? (
+                <span
+                  title={formatTriggerTooltip('低位跌破异动', ledger.anomaly)}
+                  className="inline-flex items-center gap-1 text-sm font-bold text-[#C82333]"
+                >
                   <AlertTriangle className="w-4 h-4" />
-                  {ledger.anomaly.status}
+                  低位跌破异动
+                </span>
+              ) : ledger.anomaly.status === 'ANOMALY_HIGH' ? (
+                <span
+                  title={formatTriggerTooltip('高位冲高异动', ledger.anomaly)}
+                  className="inline-flex items-center gap-1 text-sm font-bold text-[#B45309]"
+                >
+                  <TrendingUp className="w-4 h-4" />
+                  高位冲高异动
                 </span>
               ) : (
                 <span className="inline-flex items-center gap-1 text-sm font-bold text-[#0F766E]">
