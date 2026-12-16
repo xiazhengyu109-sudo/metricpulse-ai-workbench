@@ -1,0 +1,56 @@
+@import "tailwindcss";
+
+:root {
+  --paper: #FAF9F6;
+  --sheet: #FFFFFF;
+  --ink: #141517;
+  --ink-muted: #5A606B;
+  --hairline: #E4E1DA;
+  --crimson: #C82333;
+  --emerald: #0F766E;
+  --cobalt: #1D4ED8;
+  --amber: #B45309;
+}
+
+body {
+  font-family: "IBM Plex Sans", "Noto Sans SC", -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", sans-serif;
+  background-color: var(--paper);
+  color: var(--ink);
+}
+
+.font-editorial {
+  font-family: "Source Serif 4", "Noto Serif SC", "Songti SC", Georgia, serif;
+}
+
+.font-mono-num {
+  font-family: "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  font-variant-numeric: tabular-nums;
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Subtle archival sheet shadow & hairline border */
+.sheet-card {
+  background: var(--sheet);
+  border: 1px solid var(--hairline);
+  border-radius: 6px;
+}
+
+/* Print-ready 1-page diagnostic memo styles */
+@media print {
+  body {
+    background: #ffffff !important;
+  }
+  .no-print {
+    display: none !important;
+  }
+  .print-only {
+    display: block !important;
+  }
+  .sheet-card {
+    border: 1px solid #d1d5db !important;
+    break-inside: avoid;
+  }
+}

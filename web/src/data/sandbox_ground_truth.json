@@ -1,0 +1,59 @@
+{
+  "dataset_notice": "带精确 Ground Truth 标注的国内多渠道电商全链路评测沙盒（非企业真实脱敏库），用于补齐流量漏斗/投放ROI/毛利场景并量化评测 AI 归因准确性。",
+  "seed": 20261216,
+  "rows": 1040,
+  "weeks": 26,
+  "injected_events": [
+    {
+      "week": "2025-W11",
+      "code": "CHANNEL_CVR_CLIFF",
+      "title": "抖音直播点击后转化断崖拖累大盘 GMV",
+      "primary_metric": "gmv",
+      "primary_dimension": "channel",
+      "primary_entity": "抖音直播",
+      "expected_mechanism": "LMDI_CONVERSION_DROP",
+      "observed_gmv_wow_pct": -13.87
+    },
+    {
+      "week": "2025-W16",
+      "code": "PROMO_MARGIN_EROSION",
+      "title": "天猫官旗激进大促「增收不增利」击穿贡献净利",
+      "primary_metric": "net_contrib_profit",
+      "primary_dimension": "channel",
+      "primary_entity": "天猫官旗",
+      "expected_mechanism": "ADDITIVE_COST_EXPLOSION",
+      "observed_gmv_wow_pct": 33.15,
+      "observed_profit_wow_pct": -68.94
+    },
+    {
+      "week": "2025-W20",
+      "code": "HERO_CATEGORY_STOCKOUT",
+      "title": "核心品类「轻食主食」跨渠道断货拖累全盘",
+      "primary_metric": "gmv",
+      "primary_dimension": "category",
+      "primary_entity": "轻食主食",
+      "expected_mechanism": "CROSS_CHANNEL_CATEGORY_DROP",
+      "observed_gmv_wow_pct": -25.14
+    },
+    {
+      "week": "2025-W23",
+      "code": "SIMPSON_PARADOX_MIX_SHIFT",
+      "title": "辛普森悖论：小红书泛流量暴涨稀释整体 CVR（全渠道自身 CVR 均上涨）",
+      "primary_metric": "pay_cvr",
+      "primary_dimension": "channel",
+      "primary_entity": "小红书种草",
+      "expected_mechanism": "SIMPSON_PARADOX_DETECTED",
+      "observed_cvr_wow_pp": -3.28,
+      "channel_cvr_deltas_pp": {
+        "天猫官旗": 1.07,
+        "小红书种草": 0.42,
+        "抖音直播": 1.04,
+        "私域复购": 3.17
+      }
+    }
+  ],
+  "normal_control_weeks": [
+    "2025-W08",
+    "2025-W14"
+  ]
+}

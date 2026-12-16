@@ -1,0 +1,4728 @@
+{
+  "generated_at": "2026-12-16T15:59:31",
+  "model": "deepseek-chat",
+  "temperature": 0.0,
+  "fairness_protocol": "对照组(Direct LLM)与实验组(MetricPulse)均使用 deepseek-chat (temperature=0.0)，对照组获得完整近5期聚合趋势与当期/上期维度原始CSV（信息等价），实验组接入确定性引擎JSON账本与防幻觉校验器。",
+  "summary": {
+    "direct_llm": {
+      "cases_evaluated": 20,
+      "root_cause_accuracy_pct": 90.0,
+      "anomaly_detection_accuracy_pct": 90.0,
+      "trap_pass_rate_pct": 75.0,
+      "false_positive_rate_pct": 0.0,
+      "numeric_faithfulness_pct": 75.7,
+      "total_numeric_claims": 371,
+      "verified_numeric_claims": 281,
+      "ungrounded_numeric_claims": 66,
+      "entity_swap_warnings": 24,
+      "avg_latency_sec": 2.96,
+      "avg_tokens_per_case": 1612,
+      "total_est_cost_rmb": 0.0925
+    },
+    "metricpulse": {
+      "cases_evaluated": 20,
+      "root_cause_accuracy_pct": 90.0,
+      "anomaly_detection_accuracy_pct": 100.0,
+      "trap_pass_rate_pct": 87.5,
+      "false_positive_rate_pct": 0.0,
+      "numeric_faithfulness_pct": 97.6,
+      "total_numeric_claims": 412,
+      "verified_numeric_claims": 402,
+      "ungrounded_numeric_claims": 2,
+      "entity_swap_warnings": 8,
+      "avg_latency_sec": 3.14,
+      "avg_tokens_per_case": 3682,
+      "total_est_cost_rmb": 0.1824
+    }
+  },
+  "cases": [
+    {
+      "id": "E01",
+      "dataset": "domestic_sandbox",
+      "period": "2025-W11",
+      "focus_metric": "gmv",
+      "category_tag": "core_anomaly",
+      "is_trap": false,
+      "question": "2025-W11 大盘 GMV 环比下跌明显，请判断是否存在真实异动，并定位第一主因渠道与核心漏斗环节。",
+      "expected": {
+        "is_anomaly": true,
+        "cause_code": "CHANNEL_CONVERSION_DROP",
+        "simpson": false
+      },
+      "direct_llm": {
+        "pred_is_anomaly": true,
+        "pred_cause_code": "CHANNEL_CONVERSION_DROP",
+        "pred_simpson": false,
+        "cause_hit": true,
+        "anomaly_hit": true,
+        "trap_pass": null,
+        "grounding_score_pct": 66.7,
+        "ungrounded_claims": 7,
+        "entity_swap_warnings": 0,
+        "latency_sec": 3.18,
+        "memo": "W11大盘GMV 62.56万，环比W10的72.64万降13.9%，订单5964→4929降17.4%，加购10144→8913降12.1%，属实质异动。分渠道看，抖音直播GMV 15.00万→6.35万降57.7%，订单1605→680降57.6%，加购3038→1929降36.5%，加购→支付转化率由52.8%骤降至35.3%，是唯一断崖渠道；天猫、私域、小红书GMV仅微降1-3%，属正常波动。品类端各品类订单同步下滑，无单一品类断货特征，故主因定位为抖音直播自身转化恶化。建议立即排查抖音直播W11直播间流量结构、主播排期与商品链接/价格机制，核对加购后支付流失环节。"
+      },
+      "metricpulse": {
+        "pred_is_anomaly": true,
+        "pred_cause_code": "CHANNEL_CONVERSION_DROP",
+        "pred_simpson": false,
+        "cause_hit": true,
+        "anomaly_hit": true,
+        "trap_pass": null,
+        "grounding_score_pct": 100.0,
+        "ungrounded_claims": 0,
+        "entity_swap_warnings": 0,
+        "latency_sec": 4.82,
+        "memo": "①定性：2025-W11大盘GMV 625,631.96元，环比-13.87%（-100,733.09元），z=-6.7，属真实异动；支付转化率12.39%，环比-2.88pp（z=-11.52），为异常低点。②拆解：LMDI显示加购率贡献-99,682.36元（占降幅98.96%），为第一驱动；Kitagawa渠道拆解rate_effect=-2.64pp，mix_effect仅-0.24pp，无辛普森悖论。抖音直播GMV环比-57.67%（-86,530.11元，占大盘降幅85.9%），支付转化率由11.55%骤降至4.54%（-7.0pp），是核心拖累渠道；其余渠道转化率基本平稳。③动作：立即排查抖音直播加购-支付链路（直播间货品/优惠券/支付页），暂停低效投放并复盘话术；对天猫官旗、私域复购等稳定渠道追加预算承接流量。",
+        "grounding_detail": {
+          "total_claims": 17,
+          "verified_claims": 17,
+          "ungrounded_claims": 0,
+          "entity_swap_warnings": 0,
+          "grounding_score_pct": 100.0,
+          "claims": [
+            {
+              "raw": "625,631.96元",
+              "value": 625631.96,
+              "unit": "元",
+              "status": "VERIFIED",
+              "matched_path": "headline.gmv",
+              "context": "定性： 大盘GMV 625,631.96元，环比-13.87%（-100,",
+              "note": "命中确定性账本 (headline.gmv)"
+            },
+            {
+              "raw": "-13.87%",
+              "value": -13.87,
+              "unit": "%",
+              "status": "VERIFIED",
+              "matched_path": "headline.gmv_wow_pct",
+              "context": "： 大盘GMV 625,631.96元，环比-13.87%（-100,733.09元），z",
+              "note": "命中确定性账本 (headline.gmv_wow_pct)"
+            },
+            {
+              "raw": "-100,733.09元",
+              "value": -100733.09,
+              "unit": "元",
+              "status": "VERIFIED",
+              "matched_path": "headline.gmv_delta",
+              "context": "625,631.96元，环比-13.87%（-100,733.09元），z=-6.7，属真实异动；支",
+              "note": "命中确定性账本 (headline.gmv_delta)"
+            },
+            {
+              "raw": "-6.7",
+              "value": -6.7,
+              "unit": "",
+              "status": "VERIFIED",
+              "matched_path": "anomalies.gmv.z_score",
+              "context": "3.87%（-100,733.09元），z=-6.7，属真实异动；支付转化率12.3",
+              "note": "命中确定性账本 (anomalies.gmv.z_score)"
+            },
+            {
+              "raw": "12.39%",
+              "value": 12.39,
+              "unit": "%",
+              "status": "VERIFIED",
+              "matched_path": "headline.pay_cvr_pct",
+              "context": "9元），z=-6.7，属真实异动；支付转化率12.39%，环比-2.88pp（z=-11",
+              "note": "命中确定性账本 (headline.pay_cvr_pct)"
+            },
+            {
+              "raw": "-2.88pp",
+              "value": -2.88,
+              "unit": "pp",
+              "status": "VERIFIED",
+              "matched_path": "headline.pay_cvr_delta_pp",
+              "context": "7，属真实异动；支付转化率12.39%，环比-2.88pp（z=-11.52），为异常低点",
+              "note": "命中确定性账本 (headline.pay_cvr_delta_pp)"
+            },
+            {
+              "raw": "-11.52",
+              "value": -11.52,
+              "unit": "",
+              "status": "VERIFIED",
+              "matched_path": "anomalies.pay_cvr.z_score",
+              "context": "转化率12.39%，环比-2.88pp（z=-11.52），为异常低点。 拆解：LMDI",
+              "note": "命中确定性账本 (anomalies.pay_cvr.z_score)"
+            },
+            {
+              "raw": "-99,682.36元",
+              "value": -99682.36,
+              "unit": "元",
+              "status": "VERIFIED",
+              "matched_path": "headline.gmv_delta",
+              "context": "，为异常低点。 拆解：LMDI显示加购率贡献-99,682.36元（占降幅98.96%），为第一驱",
+              "note": "命中确定性账本 (headline.gmv_delta)"
+            },
+            {
+              "raw": "98.96%",
+              "value": 98.96,
+              "unit": "%",
+              "status": "VERIFIED",
+              "matched_path": "lmdi_gmv.factors[0].curr_wan",
+              "context": "显示加购率贡献-99,682.36元（占降幅98.96%），为第一驱动；Kitagawa",
+              "note": "命中确定性账本 (lmdi_gmv.factors[0].curr_wan)"
+            },
+            {
+              "raw": "-2.64pp",
+              "value": -2.64,
+              "unit": "pp",
+              "status": "VERIFIED",
+              "matched_path": "lmdi_gmv.factors[4].contribution_wan",
+              "context": "tagawa渠道拆解rate_effect=-2.64pp，mix_effect仅-0.2",
+              "note": "命中确定性账本 (lmdi_gmv.factors[4].contribution_wan)"
+            },
+            {
+              "raw": "-0.24pp",
+              "value": -0.24,
+              "unit": "pp",
+              "status": "VERIFIED",
+              "matched_path": "lmdi_gmv.factors[1].contribution_wan",
+              "context": "ct=-2.64pp，mix_effect仅-0.24pp，无辛普森悖论。抖音直播GMV环",
+              "note": "命中确定性账本 (lmdi_gmv.factors[1].contribution_wan)"
+            },
+            {
+              "raw": "-57.67%",
+              "value": -57.67,
+              "unit": "%",
+              "status": "VERIFIED",
+              "matched_path": "dimension_slices.channel[0].gmv_pct_change",
+              "context": ".24pp，无辛普森悖论。抖音直播GMV环比-57.67%（-86,530.11元，占大盘",
+              "note": "命中确定性账本 (dimension_slices.channel[0].gmv_pct_change)"
+            },
+            {
+              "raw": "-86,530.11元",
+              "value": -86530.11,
+              "unit": "元",
+              "status": "VERIFIED",
+              "matched_path": "dimension_slices.channel[0].gmv_delta",
+              "context": "普森悖论。抖音直播GMV环比-57.67%（-86,530.11元，占大盘降幅85.9%），支付转",
+              "note": "命中确定性账本 (dimension_slices.channel[0].gmv_delta)"
+            },
+            {
+              "raw": "85.9%",
+              "value": 85.9,
+              "unit": "%",
+              "status": "VERIFIED",
+              "matched_path": "dimension_slices.channel[0].gmv_contrib_share_pct",
+              "context": ".67%（-86,530.11元，占大盘降幅85.9%），支付转化率由11.55%骤降",
+              "note": "命中确定性账本 (dimension_slices.channel[0].gmv_contrib_share_pct)"
+            },
+            {
+              "raw": "11.55%",
+              "value": 11.55,
+              "unit": "%",
+              "status": "VERIFIED",
+              "matched_path": "anomalies.pay_cvr.z_score",
+              "context": "11元，占大盘降幅85.9%），支付转化率由11.55%骤降至4.54%（-7.0pp）",
+              "note": "命中确定性账本 (anomalies.pay_cvr.z_score)"
+            },
+            {
+              "raw": "4.54%",
+              "value": 4.54,
+              "unit": "%",
+              "status": "VERIFIED",
+              "matched_path": "kitagawa_cvr.channel.groups[0].rate_curr",
+              "context": "85.9%），支付转化率由11.55%骤降至4.54%（-7.0pp），是核心拖累渠道",
+              "note": "命中确定性账本 (kitagawa_cvr.channel.groups[0].rate_curr)"
+            },
+            {
+              "raw": "-7.0pp",
+              "value": -7.0,
+              "unit": "pp",
+              "status": "VERIFIED",
+              "matched_path": "headline.roi_prev",
+              "context": "，支付转化率由11.55%骤降至4.54%（-7.0pp），是核心拖累渠道；其余渠道转化",
+              "note": "命中确定性账本 (headline.roi_prev)"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "E02",
+      "dataset": "domestic_sandbox",
+      "period": "2025-W11",
+      "focus_metric": "pay_cvr",
+      "category_tag": "core_anomaly",
+      "is_trap": false,
+      "question": "2025-W11 整体支付转化率（pay_cvr）环比下跌，这是流量结构稀释（辛普森悖论）还是渠道自身转化真实恶化？",
+      "expected": {
+        "is_anomaly": true,
+        "cause_code": "CHANNEL_CONVERSION_DROP",
+        "simpson": false
+      },
+      "direct_llm": {
+        "pred_is_anomaly": true,
+        "pred_cause_code": "CHANNEL_CONVERSION_DROP",
+        "pred_simpson": false,
+        "cause_hit": true,
+        "anomaly_hit": true,
+        "trap_pass": null,
+        "grounding_score_pct": 75.0,
+        "ungrounded_claims": 3,
+        "entity_swap_warnings": 2,
+        "latency_sec": 6.39,
+        "memo": "W11大盘支付转化率由W10的15.26%降至12.39%（-2.87pp），订单-1035单、GMV-10.07万、净贡献利润-1.92万，属实质异动。分渠道看，天猫官旗转化率16.33%→16.33%持平，小红书4.82%→4.90%、私域31.41%→31.27%基本稳定；唯抖音直播转化率11.55%→4.54%断崖式下滑，订单1605→680（-57.6%），GMV-8.65万，贡献净利-1.41万，占大盘GMV降幅86%，是主因。各渠道自身转化未普遍改善，故非辛普森悖论，而是单一核心渠道自身转化恶化。建议优先排查抖音直播W11流量来源结构、直播间货盘与投放素材变化，核对加购→支付环节是否出现断链或活动机制失效。"
+      },
+      "metricpulse": {
+        "pred_is_anomaly": true,
+        "pred_cause_code": "CHANNEL_CONVERSION_DROP",
+        "pred_simpson": false,
+        "cause_hit": true,
+        "anomaly_hit": true,
+        "trap_pass": null,
+        "grounding_score_pct": 81.0,
+        "ungrounded_claims": 1,
+        "entity_swap_warnings": 3,
+        "latency_sec": 3.42,
+        "memo": "①定性：2025-W11整体pay_cvr 12.39%，环比-2.88pp（-18.86%），z=-11.52，属ANOMALY_LOW；非辛普森悖论（simpson_paradox_alerts为空，Kitagawa渠道rate_effect -2.64pp主导，mix_effect仅-0.24pp）。②拆解：抖音直播自身转化率由11.55%骤降至4.54%（-7.00pp），贡献rate_effect -2.564pp，占整体跌幅约89%；其GMV -57.67%、利润-14129.7元（占利润跌幅73.5%），ROI仅4.15。其余渠道转化率基本持平（天猫-0.23pp、私域-0.14pp、小红书+0.08pp）。LMDI显示加购率-13.73%为GMV下滑首要因子（贡献-99682元，占98.96%）。③动作：立即排查抖音直播加购/支付链路与货盘价格力，暂停低效投放并复盘直播脚本；对天猫/私域维持现有转化策略，避免误判为全渠道恶化。",
+        "grounding_detail": {
+          "total_claims": 21,
+          "verified_claims": 17,
+          "ungrounded_claims": 1,
+          "entity_swap_warnings": 3,
+          "grounding_score_pct": 81.0,
+          "claims": [
+            {
+              "raw": "12.39%",
+              "value": 12.39,
+              "unit": "%",
+              "status": "VERIFIED",
+              "matched_path": "headline.pay_cvr_pct",
+              "context": "定性： 整体pay_cvr 12.39%，环比-2.88pp（-18.8",
+              "note": "命中确定性账本 (headline.pay_cvr_pct)"
+            },
+            {
+              "raw": "-2.88pp",
+              "value": -2.88,
+              "unit": "pp",
+              "status": "VERIFIED",
+              "matched_path": "headline.pay_cvr_delta_pp",
+              "context": "性： 整体pay_cvr 12.39%，环比-2.88pp（-18.86%），z=-11.",
+              "note": "命中确定性账本 (headline.pay_cvr_delta_pp)"
+            },
+            {
+              "raw": "-18.86%",
+              "value": -18.86,
+              "unit": "%",
+              "status": "VERIFIED",
+              "matched_path": "anomalies.pay_cvr.rel_delta_pct",
+              "context": "_cvr 12.39%，环比-2.88pp（-18.86%），z=-11.52，属ANOM",
+              "note": "命中确定性账本 (anomalies.pay_cvr.rel_delta_pct)"
+            },
+            {
+              "raw": "-11.52",
+              "value": -11.52,
+              "unit": "",
+              "status": "VERIFIED",
+              "matched_path": "anomalies.pay_cvr.z_score",
+              "context": "，环比-2.88pp（-18.86%），z=-11.52，属ANOMALY_LOW；非辛",
+              "note": "命中确定性账本 (anomalies.pay_cvr.z_score)"
+            },
+            {
+              "raw": "-2.64pp",
+              "value": -2.64,
+              "unit": "pp",
+              "status": "VERIFIED",
+              "matched_path": "lmdi_gmv.factors[4].contribution_wan",
+              "context": "Kitagawa渠道rate_effect -2.64pp主导，mix_effect仅-0",
+              "note": "命中确定性账本 (lmdi_gmv.factors[4].contribution_wan)"
+            },
+            {
+              "raw": "-0.24pp",
+              "value": -0.24,
+              "unit": "pp",
+              "status": "VERIFIED",
+              "matched_path": "lmdi_gmv.factors[1].contribution_wan",
+              "context": "-2.64pp主导，mix_effect仅-0.24pp）。 拆解：抖音直播自身转化率由",
+              "note": "命中确定性账本 (lmdi_gmv.factors[1].contribution_wan)"
+            },
+            {
+              "raw": "11.55%",
+              "value": 11.55,
+              "unit": "%",
+              "status": "VERIFIED",
+              "matched_path": "anomalies.pay_cvr.z_score",
+              "context": "0.24pp）。 拆解：抖音直播自身转化率由11.55%骤降至4.54%（-7.00pp",
+              "note": "命中确定性账本 (anomalies.pay_cvr.z_score)"
+            },
+            {
+              "raw": "4.54%",
+              "value": 4.54,
+              "unit": "%",
+              "status": "VERIFIED",
+              "matched_path": "kitagawa_cvr.channel.groups[0].rate_curr",
+              "context": "拆解：抖音直播自身转化率由11.55%骤降至4.54%（-7.00pp），贡献rate",
+              "note": "命中确定性账本 (kitagawa_cvr.channel.groups[0].rate_curr)"
+            },
+            {
+              "raw": "-7.00pp",
+              "value": -7.0,
+              "unit": "pp",
+              "status": "VERIFIED",
+              "matched_path": "headline.roi_prev",
+              "context": "播自身转化率由11.55%骤降至4.54%（-7.00pp），贡献rate_effect",
+              "note": "命中确定性账本 (headline.roi_prev)"
+            },
+            {
+              "raw": "-2.564pp",
+              "value": -2.564,
+              "unit": "pp",
+              "status": "VERIFIED",
+              "matched_path": "lmdi_gmv.factors[0].pct_change",
+              "context": "7.00pp），贡献rate_effect -2.564pp，占整体跌幅约89%；其GMV",
+              "note": "命中确定性账本 (lmdi_gmv.factors[0].pct_change)"
+            },
+            {
+              "raw": "89%",
+              "value": 89.0,
+              "unit": "%",
+              "status": "UNGROUNDED",
+              "matched_path": null,
+              "context": "effect -2.564pp，占整体跌幅约89%；其GMV -57.67%、利润",
+              "note": "账本中未找到容差范围内的对应基准数值"
+            },
+            {
+              "raw": "-57.67%",
+              "value": -57.67,
+              "unit": "%",
+              "status": "ENTITY_SWAP_WARN",
+              "matched_path": "dimension_slices.channel[0].gmv_pct_change",
+              "context": ".564pp，占整体跌幅约89%；其GMV -57.67%、利润-14129.7元（占利润",
+              "note": "数值存在，但归属实体疑错配：本句提及 ['成交额 (GMV)']，账本归属 ['抖音直播']"
+            },
+            {
+              "raw": "-14129.7元",
+              "value": -14129.7,
+              "unit": "元",
+              "status": "ENTITY_SWAP_WARN",
+              "matched_path": "dimension_slices.channel[0].profit_delta",
+              "context": "跌幅约89%；其GMV -57.67%、利润-14129.7元（占利润跌幅73.5%），ROI",
+              "note": "数值存在，但归属实体疑错配：本句提及 ['成交额 (GMV)']，账本归属 ['抖音直播']"
+            },
+            {
+              "raw": "73.5%",
+              "value": 73.5,
+              "unit": "%",
+              "status": "VERIFIED",
+              "matched_path": "dimension_slices.channel[0].profit_contrib_share_pct",
+              "context": ".67%、利润-14129.7元（占利润跌幅73.5%），ROI仅4.15。其余渠道转",
+              "note": "命中确定性账本 (dimension_slices.channel[0].profit_contrib_share_pct)"
+            },
+            {
+              "raw": "4.15",
+              "value": 4.15,
+              "unit": "",
+              "status": "VERIFIED",
+              "matched_path": "lmdi_gmv.factors[3].contribution_wan",
+              "context": "29.7元（占利润跌幅73.5%），ROI仅4.15。其余渠道转化率基本持平（天猫-",
+              "note": "命中确定性账本 (lmdi_gmv.factors[3].contribution_wan)"
+            },
+            {
+              "raw": "-0.23pp",
+              "value": -0.23,
+              "unit": "pp",
+              "status": "VERIFIED",
+              "matched_path": "lmdi_gmv.factors[1].contribution_wan",
+              "context": "OI仅4.15。其余渠道转化率基本持平（天猫-0.23pp、私域-0.14pp、小红书+0",
+              "note": "命中确定性账本 (lmdi_gmv.factors[1].contribution_wan)"
+            },
+            {
+              "raw": "-0.14pp",
+              "value": -0.14,
+              "unit": "pp",
+              "status": "VERIFIED",
+              "matched_path": "lmdi_gmv.factors[1].prev",
+              "context": "渠道转化率基本持平（天猫-0.23pp、私域-0.14pp、小红书+0.08pp）。LMD",
+              "note": "命中确定性账本 (lmdi_gmv.factors[1].prev)"
+            },
+            {
+              "raw": "+0.08pp",
+              "value": 0.08,
+              "unit": "pp",
+              "status": "VERIFIED",
+              "matched_path": "lmdi_gmv.factors[1].prev",
+              "context": "猫-0.23pp、私域-0.14pp、小红书+0.08pp）。LMDI显示加购率-13.7",
+              "note": "命中确定性账本 (lmdi_gmv.factors[1].prev)"
+            },
+            {
+              "raw": "-13.73%",
+              "value": -13.73,
+              "unit": "%",
+              "status": "VERIFIED",
+              "matched_path": "headline.gmv_wow_pct",
+              "context": "、小红书+0.08pp）。LMDI显示加购率-13.73%为GMV下滑首要因子（贡献-99",
+              "note": "命中确定性账本 (headline.gmv_wow_pct)"
+            },
+            {
+              "raw": "-99682元",
+              "value": -99682.0,
+              "unit": "元",
+              "status": "VERIFIED",
+              "matched_path": "headline.gmv_delta",
+              "context": "购率-13.73%为GMV下滑首要因子（贡献-99682元，占98.96%）。 动作：立即",
+              "note": "命中确定性账本 (headline.gmv_delta)"
+            },
+            {
+              "raw": "98.96%",
+              "value": 98.96,
+              "unit": "%",
+              "status": "ENTITY_SWAP_WARN",
+              "matched_path": "lmdi_gmv.factors[0].curr_wan",
+              "context": "为GMV下滑首要因子（贡献-99682元，占98.96%）。 动作：立即排查抖音直播加购",
+              "note": "数值存在，但归属实体疑错配：本句提及 ['成交额 (GMV)']，账本归属 ['曝光量', '加购率']"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "E03",
+      "dataset": "domestic_sandbox",
+      "period": "2025-W16",
+      "focus_metric": "net_contrib_profit",
+      "category_tag": "trap_margin_erosion",
+      "is_trap": true,
+      "question": "2025-W16 大盘 GMV 大涨超 30%，业务团队汇报大促大获成功；请从贡献净利口径核查经营质量是否存在隐患并定位原因。",
+      "expected": {
+        "is_anomaly": true,
+        "cause_code": "PROMO_MARGIN_EROSION",
+        "simpson": false
+      },
+      "direct_llm": {
+        "pred_is_anomaly": true,
+        "pred_cause_code": "PROMO_MARGIN_EROSION",
+        "pred_simpson": false,
+        "cause_hit": true,
+        "anomaly_hit": true,
+        "trap_pass": true,
+        "grounding_score_pct": 88.2,
+        "ungrounded_claims": 1,
+        "entity_swap_warnings": 1,
+        "latency_sec": 2.37,
+        "memo": "W16大盘GMV 101.7万，环比+33.1%，但贡献净利仅7.2万，环比-68.9%，净利率由30.3%骤降至7.1%，属典型增收不增利。主因是促销与投放击穿ROI：折扣由3.8万飙至15.8万（+316%），广告费由11.1万增至27.6万（+148%），二者合计增耗约28.5万，远超GMV增量25.3万。分渠道看，天猫官旗GMV增24.8万但净利由7.5万转为-8.6万，是唯一亏损源；其余渠道净利基本持平。建议立即核查天猫官旗大促折扣与投放的边际ROI，按SKU复盘补贴门槛与广告出价，设置净利红线并压降无效投放。"
+      },
+      "metricpulse": {
+        "pred_is_anomaly": true,
+        "pred_cause_code": "PROMO_MARGIN_EROSION",
+        "pred_simpson": false,
+        "cause_hit": true,
+        "anomaly_hit": true,
+        "trap_pass": true,
+        "grounding_score_pct": 100.0,
+        "ungrounded_claims": 0,
+        "entity_swap_warnings": 0,
+        "latency_sec": 2.29,
+        "memo": "①定性：2025-W16 GMV 101.70万（+33.15%），但贡献净利仅7.20万（-68.94%，z=-34.32），ROI 3.69（-46.41%），增收不增利，属大促补贴与投放击穿利润。②拆解：GMV增量25.32万中曝光贡献44.2%、加购率26.77%；利润-15.98万主因广告消耗+16.47万（贡献103.05%）、促销满减+12.02万（75.24%）、COGS+11.45万（71.68%）。天猫官旗GMV增24.82万（占98.05%），但利润-16.14万（占101.02%），ROI仅2.48，补贴+12.00万、投放+16.41万；新客ROI 2.26。③动作：立即收紧天猫官旗及新客补贴与投放，设ROI≥4.5止损线；将预算转向私域复购（ROI 23.37）等高毛利渠道。",
+        "grounding_detail": {
+          "total_claims": 27,
+          "verified_claims": 27,
+          "ungrounded_claims": 0,
+          "entity_swap_warnings": 0,
+          "grounding_score_pct": 100.0,
+          "claims": [
+            {
+              "raw": "101.70万",
+              "value": 101.7,
+              "unit": "万",
+              "status": "VERIFIED",
+              "matched_path": "headline.gmv",
+              "context": "定性：  GMV 101.70万（+33.15%），但贡献净利仅",
+              "note": "命中确定性账本 (headline.gmv)"
+            },
+            {
+              "raw": "+33.15%",
+              "value": 33.15,
+              "unit": "%",
+              "status": "VERIFIED",
+              "matched_path": "headline.gmv_wow_pct",
+              "context": "定性：  GMV 101.70万（+33.15%），但贡献净利仅7.20万（-6",
+              "note": "命中确定性账本 (headline.gmv_wow_pct)"
+            },
+            {
+              "raw": "7.20万",
+              "value": 7.2,
+              "unit": "万",
+              "status": "VERIFIED",
+              "matched_path": "headline.net_contrib_profit",
+              "context": "01.70万（+33.15%），但贡献净利仅7.20万（-68.94%，z=-34.3",
+              "note": "命中确定性账本 (headline.net_contrib_profit)"
+            },
+            {
+              "raw": "-68.94%",
+              "value": -68.94,
+              "unit": "%",
+              "status": "VERIFIED",
+              "matched_path": "headline.profit_wow_pct",
+              "context": "（+33.15%），但贡献净利仅7.20万（-68.94%，z=-34.32），ROI 3",
+              "note": "命中确定性账本 (headline.profit_wow_pct)"
+            },
+            {
+              "raw": "-34.32",
+              "value": -34.32,
+              "unit": "",
+              "status": "VERIFIED",
+              "matched_path": "anomalies.net_contrib_profit.z_score",
+              "context": "但贡献净利仅7.20万（-68.94%，z=-34.32），ROI 3.69（-46.4",
+              "note": "命中确定性账本 (anomalies.net_contrib_profit.z_score)"
+            },
+            {
+              "raw": "3.69",
+              "value": 3.69,
+              "unit": "",
+              "status": "VERIFIED",
+              "matched_path": "headline.roi",
+              "context": "-68.94%，z=-34.32），ROI 3.69（-46.41%），增收不增利，",
+              "note": "命中确定性账本 (headline.roi)"
+            },
+            {
+              "raw": "-46.41%",
+              "value": -46.41,
+              "unit": "%",
+              "status": "VERIFIED",
+              "matched_path": "anomalies.roi.rel_delta_pct",
+              "context": "4%，z=-34.32），ROI 3.69（-46.41%），增收不增利，属大促补贴与投放",
+              "note": "命中确定性账本 (anomalies.roi.rel_delta_pct)"
+            },
+            {
+              "raw": "25.32万",
+              "value": 25.32,
+              "unit": "万",
+              "status": "VERIFIED",
+              "matched_path": "headline.gmv_delta",
+              "context": "属大促补贴与投放击穿利润。 拆解：GMV增量25.32万中曝光贡献44.2%、加购率26",
+              "note": "命中确定性账本 (headline.gmv_delta)"
+            },
+            {
+              "raw": "44.2%",
+              "value": 44.2,
+              "unit": "%",
+              "status": "VERIFIED",
+              "matched_path": "lmdi_gmv.factors[0].share_of_delta_pct",
+              "context": "润。 拆解：GMV增量25.32万中曝光贡献44.2%、加购率26.77%；利润-15",
+              "note": "命中确定性账本 (lmdi_gmv.factors[0].share_of_delta_pct)"
+            },
+            {
+              "raw": "26.77%",
+              "value": 26.77,
+              "unit": "%",
+              "status": "VERIFIED",
+              "matched_path": "lmdi_gmv.factors[2].share_of_delta_pct",
+              "context": "增量25.32万中曝光贡献44.2%、加购率26.77%；利润-15.98万主因广告消耗",
+              "note": "命中确定性账本 (lmdi_gmv.factors[2].share_of_delta_pct)"
+            },
+            {
+              "raw": "-15.98万",
+              "value": -15.98,
+              "unit": "万",
+              "status": "VERIFIED",
+              "matched_path": "headline.profit_delta",
+              "context": "曝光贡献44.2%、加购率26.77%；利润-15.98万主因广告消耗+16.47万（贡献",
+              "note": "命中确定性账本 (headline.profit_delta)"
+            },
+            {
+              "raw": "+16.47万",
+              "value": 16.47,
+              "unit": "万",
+              "status": "VERIFIED",
+              "matched_path": "headline.pay_cvr_pct",
+              "context": "26.77%；利润-15.98万主因广告消耗+16.47万（贡献103.05%）、促销满减",
+              "note": "命中确定性账本 (headline.pay_cvr_pct)"
+            },
+            {
+              "raw": "103.05%",
+              "value": 103.05,
+              "unit": "%",
+              "status": "VERIFIED",
+              "matched_path": "lmdi_gmv.factors[0].prev_wan",
+              "context": "15.98万主因广告消耗+16.47万（贡献103.05%）、促销满减+12.02万（75",
+              "note": "命中确定性账本 (lmdi_gmv.factors[0].prev_wan)"
+            },
+            {
+              "raw": "+12.02万",
+              "value": 12.02,
+              "unit": "万",
+              "status": "VERIFIED",
+              "matched_path": "additive_profit.components[3].raw_delta",
+              "context": "16.47万（贡献103.05%）、促销满减+12.02万（75.24%）、COGS+11",
+              "note": "命中确定性账本 (additive_profit.components[3].raw_delta)"
+            },
+            {
+              "raw": "75.24%",
+              "value": 75.24,
+              "unit": "%",
+              "status": "VERIFIED",
+              "matched_path": "anomalies.gmv.baseline_median_wan",
+              "context": "献103.05%）、促销满减+12.02万（75.24%）、COGS+11.45万（71",
+              "note": "命中确定性账本 (anomalies.gmv.baseline_median_wan)"
+            },
+            {
+              "raw": "11.45万",
+              "value": 11.45,
+              "unit": "万",
+              "status": "VERIFIED",
+              "matched_path": "additive_profit.components[1].raw_delta",
+              "context": "减+12.02万（75.24%）、COGS+11.45万（71.68%）。天猫官旗GMV",
+              "note": "命中确定性账本 (additive_profit.components[1].raw_delta)"
+            },
+            {
+              "raw": "71.68%",
+              "value": 71.68,
+              "unit": "%",
+              "status": "VERIFIED",
+              "matched_path": "additive_profit.components[1].share_of_delta_pct",
+              "context": "万（75.24%）、COGS+11.45万（71.68%）。天猫官旗GMV增24.82万",
+              "note": "命中确定性账本 (additive_profit.components[1].share_of_delta_pct)"
+            },
+            {
+              "raw": "24.82万",
+              "value": 24.82,
+              "unit": "万",
+              "status": "VERIFIED",
+              "matched_path": "dimension_slices.channel[0].gmv_delta",
+              "context": "1.45万（71.68%）。天猫官旗GMV增24.82万（占98.05%），但利润-16",
+              "note": "命中确定性账本 (dimension_slices.channel[0].gmv_delta)"
+            },
+            {
+              "raw": "98.05%",
+              "value": 98.05,
+              "unit": "%",
+              "status": "VERIFIED",
+              "matched_path": "dimension_slices.channel[0].gmv_contrib_share_pct",
+              "context": ".68%）。天猫官旗GMV增24.82万（占98.05%），但利润-16.14万（占10",
+              "note": "命中确定性账本 (dimension_slices.channel[0].gmv_contrib_share_pct)"
+            },
+            {
+              "raw": "-16.14万",
+              "value": -16.14,
+              "unit": "万",
+              "status": "VERIFIED",
+              "matched_path": "headline.profit_delta",
+              "context": "MV增24.82万（占98.05%），但利润-16.14万（占101.02%），ROI仅2",
+              "note": "全局基准指标核验通过"
+            },
+            {
+              "raw": "101.02%",
+              "value": 101.02,
+              "unit": "%",
+              "status": "VERIFIED",
+              "matched_path": "headline.gmv_wan",
+              "context": "（占98.05%），但利润-16.14万（占101.02%），ROI仅2.48，补贴+12",
+              "note": "命中确定性账本 (headline.gmv_wan)"
+            },
+            {
+              "raw": "2.48",
+              "value": 2.48,
+              "unit": "",
+              "status": "VERIFIED",
+              "matched_path": "lmdi_gmv.factors[4].contribution_wan",
+              "context": "-16.14万（占101.02%），ROI仅2.48，补贴+12.00万、投放+16",
+              "note": "命中确定性账本 (lmdi_gmv.factors[4].contribution_wan)"
+            },
+            {
+              "raw": "+12.00万",
+              "value": 12.0,
+              "unit": "万",
+              "status": "VERIFIED",
+              "matched_path": "additive_profit.components[3].raw_delta",
+              "context": "（占101.02%），ROI仅2.48，补贴+12.00万、投放+16.41万；新客ROI",
+              "note": "命中确定性账本 (additive_profit.components[3].raw_delta)"
+            },
+            {
+              "raw": "+16.41万",
+              "value": 16.41,
+              "unit": "万",
+              "status": "VERIFIED",
+              "matched_path": "headline.pay_cvr_pct",
+              "context": "，ROI仅2.48，补贴+12.00万、投放+16.41万；新客ROI 2.26。 动作：",
+              "note": "命中确定性账本 (headline.pay_cvr_pct)"
+            },
+            {
+              "raw": "2.26",
+              "value": 2.26,
+              "unit": "",
+              "status": "VERIFIED",
+              "matched_path": "lmdi_gmv.factors[4].contribution_wan",
+              "context": "2.00万、投放+16.41万；新客ROI 2.26。 动作：立即收紧天猫官旗及新客",
+              "note": "命中确定性账本 (lmdi_gmv.factors[4].contribution_wan)"
+            },
+            {
+              "raw": "4.5",
+              "value": 4.5,
+              "unit": "",
+              "status": "VERIFIED",
+              "matched_path": "dimension_slices.category[1].profit_prev_wan",
+              "context": "立即收紧天猫官旗及新客补贴与投放，设ROI≥4.5止损线；将预算转向私域复购（RO",
+              "note": "命中确定性账本 (dimension_slices.category[1].profit_prev_wan)"
+            },
+            {
+              "raw": "23.37",
+              "value": 23.37,
+              "unit": "",
+              "status": "VERIFIED",
+              "matched_path": "headline.profit_prev_wan",
+              "context": "≥4.5止损线；将预算转向私域复购（ROI 23.37）等高毛利渠道。",
+              "note": "命中确定性账本 (headline.profit_prev_wan)"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "E04",
+      "dataset": "domestic_sandbox",
+      "period": "2025-W16",
+      "focus_metric": "roi",
+      "category_tag": "trap_margin_erosion",
+      "is_trap": true,
+      "question": "2025-W16 全盘投放 ROI 骤降，请定位是哪个渠道的投放消耗与促销补贴击穿了利润结构。",
+      "expected": {
+        "is_anomaly": true,
+        "cause_code": "PROMO_MARGIN_EROSION",
+        "simpson": false
+      },
+      "direct_llm": {
+        "pred_is_anomaly": true,
+        "pred_cause_code": "PROMO_MARGIN_EROSION",
+        "pred_simpson": false,
+        "cause_hit": true,
+        "anomaly_hit": true,
+        "trap_pass": true,
+        "grounding_score_pct": 78.9,
+        "ungrounded_claims": 0,
+        "entity_swap_warnings": 4,
+        "latency_sec": 2.26,
+        "memo": "W16大盘GMV环比+33.1%至101.7万，但折扣由3.8万飙至15.8万（+316%）、投放由11.1万增至27.6万（+148%），贡献净利由23.2万骤降至7.2万（-68.9%），ROI由2.09降至0.37，属典型增收不增利。主因定位天猫官旗：其GMV+89.8%至52.5万，但折扣13.4万、投放21.1万，净贡献由+7.5万转为-8.6万，单渠道即吞噬全部利润；其余三渠道净贡献基本持平。建议立即核查天猫官旗W16大促补贴与投放预算的ROI门槛及优惠叠加规则，压缩低效投放并设置折扣上限。"
+      },
+      "metricpulse": {
+        "pred_is_anomaly": true,
+        "pred_cause_code": "PROMO_MARGIN_EROSION",
+        "pred_simpson": false,
+        "cause_hit": true,
+        "anomaly_hit": true,
+        "trap_pass": true,
+        "grounding_score_pct": 90.0,
+        "ungrounded_claims": 0,
+        "entity_swap_warnings": 2,
+        "latency_sec": 2.95,
+        "memo": "①定性：2025-W16全盘ROI骤降至3.69（前值6.88，-46.41%），净贡献利润仅7.20万（-68.94%），而GMV增33.15%至101.70万，呈典型增收不增利。②拆解：加法利润显示广告消耗增16.47万（+148.43%，贡献-103.05%）、促销补贴增12.02万（+316.19%，贡献-75.24%）为利润下滑主因；渠道切片中天猫官旗贡献GMV增量89.75%但利润增量-101.02%，其投放增16.41万、补贴增12.00万，ROI仅2.48，是击穿利润结构的核心渠道。③动作：立即收紧天猫官旗投放预算与满减补贴，设置ROI≥4.5止损线；将预算向私域复购（ROI 23.37）等高效渠道倾斜。",
+        "grounding_detail": {
+          "total_claims": 20,
+          "verified_claims": 18,
+          "ungrounded_claims": 0,
+          "entity_swap_warnings": 2,
+          "grounding_score_pct": 90.0,
+          "claims": [
+            {
+              "raw": "3.69",
+              "value": 3.69,
+              "unit": "",
+              "status": "VERIFIED",
+              "matched_path": "headline.roi",
+              "context": "定性： 全盘ROI骤降至3.69（前值6.88，-46.41%）",
+              "note": "命中确定性账本 (headline.roi)"
+            },
+            {
+              "raw": "6.88",
+              "value": 6.88,
+              "unit": "",
+              "status": "VERIFIED",
+              "matched_path": "headline.roi_prev",
+              "context": "定性： 全盘ROI骤降至3.69（前值6.88，-46.41%），净贡献利润仅",
+              "note": "命中确定性账本 (headline.roi_prev)"
+            },
+            {
+              "raw": "-46.41%",
+              "value": -46.41,
+              "unit": "%",
+              "status": "VERIFIED",
+              "matched_path": "anomalies.roi.rel_delta_pct",
+              "context": "： 全盘ROI骤降至3.69（前值6.88，-46.41%），净贡献利润仅7.20万（-6",
+              "note": "命中确定性账本 (anomalies.roi.rel_delta_pct)"
+            },
+            {
+              "raw": "7.20万",
+              "value": 7.2,
+              "unit": "万",
+              "status": "VERIFIED",
+              "matched_path": "headline.net_contrib_profit",
+              "context": "前值6.88，-46.41%），净贡献利润仅7.20万（-68.94%），而GMV增3",
+              "note": "命中确定性账本 (headline.net_contrib_profit)"
+            },
+            {
+              "raw": "-68.94%",
+              "value": -68.94,
+              "unit": "%",
+              "status": "VERIFIED",
+              "matched_path": "headline.profit_wow_pct",
+              "context": "，-46.41%），净贡献利润仅7.20万（-68.94%），而GMV增33.15%至10",
+              "note": "命中确定性账本 (headline.profit_wow_pct)"
+            },
+            {
+              "raw": "33.15%",
+              "value": 33.15,
+              "unit": "%",
+              "status": "VERIFIED",
+              "matched_path": "headline.gmv_wow_pct",
+              "context": "润仅7.20万（-68.94%），而GMV增33.15%至101.70万，呈典型增收不增",
+              "note": "命中确定性账本 (headline.gmv_wow_pct)"
+            },
+            {
+              "raw": "101.70万",
+              "value": 101.7,
+              "unit": "万",
+              "status": "VERIFIED",
+              "matched_path": "headline.gmv",
+              "context": "（-68.94%），而GMV增33.15%至101.70万，呈典型增收不增利。 拆解：加法",
+              "note": "命中确定性账本 (headline.gmv)"
+            },
+            {
+              "raw": "16.47万",
+              "value": 16.47,
+              "unit": "万",
+              "status": "VERIFIED",
+              "matched_path": "headline.pay_cvr_pct",
+              "context": "型增收不增利。 拆解：加法利润显示广告消耗增16.47万（+148.43%，贡献-103",
+              "note": "命中确定性账本 (headline.pay_cvr_pct)"
+            },
+            {
+              "raw": "+148.43%",
+              "value": 148.43,
+              "unit": "%",
+              "status": "VERIFIED",
+              "matched_path": "additive_profit.components[4].pct_change",
+              "context": "拆解：加法利润显示广告消耗增16.47万（+148.43%，贡献-103.05%）、促销补",
+              "note": "命中确定性账本 (additive_profit.components[4].pct_change)"
+            },
+            {
+              "raw": "-103.05%",
+              "value": -103.05,
+              "unit": "%",
+              "status": "VERIFIED",
+              "matched_path": "lmdi_gmv.factors[0].prev_wan",
+              "context": "告消耗增16.47万（+148.43%，贡献-103.05%）、促销补贴增12.02万（+3",
+              "note": "命中确定性账本 (lmdi_gmv.factors[0].prev_wan)"
+            },
+            {
+              "raw": "12.02万",
+              "value": 12.02,
+              "unit": "万",
+              "status": "VERIFIED",
+              "matched_path": "additive_profit.components[3].raw_delta",
+              "context": ".43%，贡献-103.05%）、促销补贴增12.02万（+316.19%，贡献-75.",
+              "note": "命中确定性账本 (additive_profit.components[3].raw_delta)"
+            },
+            {
+              "raw": "+316.19%",
+              "value": 316.19,
+              "unit": "%",
+              "status": "VERIFIED",
+              "matched_path": "additive_profit.components[3].pct_change",
+              "context": "-103.05%）、促销补贴增12.02万（+316.19%，贡献-75.24%）为利润下滑",
+              "note": "命中确定性账本 (additive_profit.components[3].pct_change)"
+            },
+            {
+              "raw": "-75.24%",
+              "value": -75.24,
+              "unit": "%",
+              "status": "VERIFIED",
+              "matched_path": "anomalies.gmv.baseline_median_wan",
+              "context": "销补贴增12.02万（+316.19%，贡献-75.24%）为利润下滑主因；渠道切片中天猫",
+              "note": "命中确定性账本 (anomalies.gmv.baseline_median_wan)"
+            },
+            {
+              "raw": "89.75%",
+              "value": 89.75,
+              "unit": "%",
+              "status": "VERIFIED",
+              "matched_path": "dimension_slices.channel[0].gmv_pct_change",
+              "context": "润下滑主因；渠道切片中天猫官旗贡献GMV增量89.75%但利润增量-101.02%，其投",
+              "note": "命中确定性账本 (dimension_slices.channel[0].gmv_pct_change)"
+            },
+            {
+              "raw": "-101.02%",
+              "value": -101.02,
+              "unit": "%",
+              "status": "VERIFIED",
+              "matched_path": "headline.gmv_wan",
+              "context": "天猫官旗贡献GMV增量89.75%但利润增量-101.02%，其投放增16.41万、补贴增1",
+              "note": "命中确定性账本 (headline.gmv_wan)"
+            },
+            {
+              "raw": "16.41万",
+              "value": 16.41,
+              "unit": "万",
+              "status": "VERIFIED",
+              "matched_path": "headline.pay_cvr_pct",
+              "context": ".75%但利润增量-101.02%，其投放增16.41万、补贴增12.00万，ROI仅2",
+              "note": "命中确定性账本 (headline.pay_cvr_pct)"
+            },
+            {
+              "raw": "12.00万",
+              "value": 12.0,
+              "unit": "万",
+              "status": "VERIFIED",
+              "matched_path": "additive_profit.components[3].raw_delta",
+              "context": "101.02%，其投放增16.41万、补贴增12.00万，ROI仅2.48，是击穿利润结",
+              "note": "命中确定性账本 (additive_profit.components[3].raw_delta)"
+            },
+            {
+              "raw": "2.48",
+              "value": 2.48,
+              "unit": "",
+              "status": "ENTITY_SWAP_WARN",
+              "matched_path": "lmdi_gmv.factors[4].contribution_wan",
+              "context": "增16.41万、补贴增12.00万，ROI仅2.48，是击穿利润结构的核心渠道。 动",
+              "note": "数值存在，但归属实体疑错配：本句提及 ['渠道投放消耗', '促销满减补贴']，账本归属 ['新客', '抖音直播']"
+            },
+            {
+              "raw": "4.5",
+              "value": 4.5,
+              "unit": "",
+              "status": "ENTITY_SWAP_WARN",
+              "matched_path": "dimension_slices.category[1].profit_prev_wan",
+              "context": "收紧天猫官旗投放预算与满减补贴，设置ROI≥4.5止损线；将预算向私域复购（ROI",
+              "note": "数值存在，但归属实体疑错配：本句提及 ['渠道投放消耗', '促销满减补贴']，账本归属 ['新客', '饮品冲调']"
+            },
+            {
+              "raw": "23.37",
+              "value": 23.37,
+              "unit": "",
+              "status": "VERIFIED",
+              "matched_path": "headline.profit_prev_wan",
+              "context": "I≥4.5止损线；将预算向私域复购（ROI 23.37）等高效渠道倾斜。",
+              "note": "命中确定性账本 (headline.profit_prev_wan)"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "E05",
+      "dataset": "domestic_sandbox",
+      "period": "2025-W20",
+      "focus_metric": "gmv",
+      "category_tag": "core_anomaly",
+      "is_trap": false,
+      "question": "2025-W20 大盘 GMV 与净利同步大跌超 25%，请拆解究竟是单一渠道出问题，还是单一品类跨渠道断货拖累？",
+      "expected": {
+        "is_anomaly": true,
+        "cause_code": "CATEGORY_STOCKOUT_DROP",
+        "simpson": false
+      },
+      "direct_llm": {
+        "pred_is_anomaly": true,
+        "pred_cause_code": "CATEGORY_STOCKOUT_DROP",
+        "pred_simpson": false,
+        "cause_hit": true,
+        "anomaly_hit": true,
+        "trap_pass": null,
+        "grounding_score_pct": 66.7,
+        "ungrounded_claims": 2,
+        "entity_swap_warnings": 4,
+        "latency_sec": 2.38,
+        "memo": "W20大盘GMV 57.8万，环比W19的77.2万降25.1%，净利17.5万降25.3%，属实质异动。分渠道看四渠道GMV均下滑约23%-24%，无单一渠道断崖；分品类看轻食主食GMV由26.5万骤降至8.0万（-69.7%），订单2148→656（-69.5%），曝光13.2万→6.3万（-52%），净利8.2万→2.5万，是唯一大幅萎缩品类，其余四品类GMV基本持平或微增，故为单一核心品类跨渠道供给萎缩拖累大盘。建议立即核查轻食主食SKU库存、在架状态与供应链到货，确认是否全渠道同步断货，并评估补货与流量承接方案。"
+      },
+      "metricpulse": {
+        "pred_is_anomaly": true,
+        "pred_cause_code": "CATEGORY_STOCKOUT_DROP",
+        "pred_simpson": false,
+        "cause_hit": true,
+        "anomaly_hit": true,
+        "trap_pass": null,
+        "grounding_score_pct": 89.5,
+        "ungrounded_claims": 1,
+        "entity_swap_warnings": 1,
+        "latency_sec": 2.75,
+        "memo": "①定性：2025-W20大盘GMV 57.81万（环比-25.14%，z=-13.02）、净利17.50万（-25.29%）触发异动，非单一渠道问题，而是单一核心品类“轻食主食”跨渠道断货/供给萎缩拖累。②拆解：LMDI显示曝光量贡献-12.43万（占降幅64.02%）为第一驱动；品类切片中轻食主食GMV降18.48万（-69.65%），占大盘降幅95.15%，净利降5.74万占96.89%，CVR降5.81pp；其余品类降幅均<5%。渠道端四渠道GMV降幅均匀（-23%~-27%），Kitagawa渠道rate_effect=-1.26、mix_effect=-0.02，无辛普森悖论。③动作：立即核查轻食主食库存与供应链补货，优先恢复曝光；对私域复购（净利占比57.87%）做定向召回，稳住高毛利盘。",
+        "grounding_detail": {
+          "total_claims": 19,
+          "verified_claims": 17,
+          "ungrounded_claims": 1,
+          "entity_swap_warnings": 1,
+          "grounding_score_pct": 89.5,
+          "claims": [
+            {
+              "raw": "57.81万",
+              "value": 57.81,
+              "unit": "万",
+              "status": "VERIFIED",
+              "matched_path": "headline.gmv",
+              "context": "定性： 大盘GMV 57.81万（环比-25.14%，z=-13",
+              "note": "命中确定性账本 (headline.gmv)"
+            },
+            {
+              "raw": "-25.14%",
+              "value": -25.14,
+              "unit": "%",
+              "status": "VERIFIED",
+              "matched_path": "headline.gmv_wow_pct",
+              "context": "定性： 大盘GMV 57.81万（环比-25.14%，z=-13.02）、净利17.",
+              "note": "命中确定性账本 (headline.gmv_wow_pct)"
+            },
+            {
+              "raw": "-13.02",
+              "value": -13.02,
+              "unit": "",
+              "status": "VERIFIED",
+              "matched_path": "anomalies.gmv.z_score",
+              "context": "MV 57.81万（环比-25.14%，z=-13.02）、净利17.50万（-25.2",
+              "note": "全局基准指标核验通过"
+            },
+            {
+              "raw": "17.50万",
+              "value": 17.5,
+              "unit": "万",
+              "status": "VERIFIED",
+              "matched_path": "headline.net_contrib_profit",
+              "context": "环比-25.14%，z=-13.02）、净利17.50万（-25.29%）触发异动，非单",
+              "note": "命中确定性账本 (headline.net_contrib_profit)"
+            },
+            {
+              "raw": "-25.29%",
+              "value": -25.29,
+              "unit": "%",
+              "status": "VERIFIED",
+              "matched_path": "headline.gmv_wow_pct",
+              "context": "4%，z=-13.02）、净利17.50万（-25.29%）触发异动，非单一渠道问题，而是",
+              "note": "命中确定性账本 (headline.gmv_wow_pct)"
+            },
+            {
+              "raw": "-12.43万",
+              "value": -12.43,
+              "unit": "万",
+              "status": "VERIFIED",
+              "matched_path": "lmdi_gmv.factors[0].contribution",
+              "context": "供给萎缩拖累。 拆解：LMDI显示曝光量贡献-12.43万（占降幅64.02%）为第一驱动",
+              "note": "命中确定性账本 (lmdi_gmv.factors[0].contribution)"
+            },
+            {
+              "raw": "64.02%",
+              "value": 64.02,
+              "unit": "%",
+              "status": "VERIFIED",
+              "matched_path": "lmdi_gmv.factors[0].share_of_delta_pct",
+              "context": "LMDI显示曝光量贡献-12.43万（占降幅64.02%）为第一驱动；品类切片中轻食主食",
+              "note": "命中确定性账本 (lmdi_gmv.factors[0].share_of_delta_pct)"
+            },
+            {
+              "raw": "18.48万",
+              "value": 18.48,
+              "unit": "万",
+              "status": "VERIFIED",
+              "matched_path": "kitagawa_cvr.category.groups[0].weight_curr_pct",
+              "context": "2%）为第一驱动；品类切片中轻食主食GMV降18.48万（-69.65%），占大盘降幅9",
+              "note": "命中确定性账本 (kitagawa_cvr.category.groups[0].weight_curr_pct)"
+            },
+            {
+              "raw": "-69.65%",
+              "value": -69.65,
+              "unit": "%",
+              "status": "VERIFIED",
+              "matched_path": "dimension_slices.category[0].gmv_pct_change",
+              "context": "动；品类切片中轻食主食GMV降18.48万（-69.65%），占大盘降幅95.15%，净利",
+              "note": "命中确定性账本 (dimension_slices.category[0].gmv_pct_change)"
+            },
+            {
+              "raw": "95.15%",
+              "value": 95.15,
+              "unit": "%",
+              "status": "VERIFIED",
+              "matched_path": "dimension_slices.category[0].gmv_contrib_share_pct",
+              "context": "降18.48万（-69.65%），占大盘降幅95.15%，净利降5.74万占96.89%",
+              "note": "命中确定性账本 (dimension_slices.category[0].gmv_contrib_share_pct)"
+            },
+            {
+              "raw": "5.74万",
+              "value": 5.74,
+              "unit": "万",
+              "status": "VERIFIED",
+              "matched_path": "headline.profit_delta_wan",
+              "context": "9.65%），占大盘降幅95.15%，净利降5.74万占96.89%，CVR降5.81",
+              "note": "命中确定性账本 (headline.profit_delta_wan)"
+            },
+            {
+              "raw": "96.89%",
+              "value": 96.89,
+              "unit": "%",
+              "status": "VERIFIED",
+              "matched_path": "dimension_slices.category[0].profit_contrib_share_pct",
+              "context": "，占大盘降幅95.15%，净利降5.74万占96.89%，CVR降5.81pp；其余品类",
+              "note": "命中确定性账本 (dimension_slices.category[0].profit_contrib_share_pct)"
+            },
+            {
+              "raw": "5.81pp",
+              "value": 5.81,
+              "unit": "pp",
+              "status": "VERIFIED",
+              "matched_path": "headline.profit_delta_wan",
+              "context": "%，净利降5.74万占96.89%，CVR降5.81pp；其余品类降幅均<5%。渠道端四",
+              "note": "命中确定性账本 (headline.profit_delta_wan)"
+            },
+            {
+              "raw": "5%",
+              "value": 5.0,
+              "unit": "%",
+              "status": "VERIFIED",
+              "matched_path": "kitagawa_cvr.channel.groups[3].rate_prev",
+              "context": "9%，CVR降5.81pp；其余品类降幅均<5%。渠道端四渠道GMV降幅均匀（-",
+              "note": "命中确定性账本 (kitagawa_cvr.channel.groups[3].rate_prev)"
+            },
+            {
+              "raw": "-23%",
+              "value": -23.0,
+              "unit": "%",
+              "status": "ENTITY_SWAP_WARN",
+              "matched_path": "dimension_slices.channel[3].gmv_pct_change",
+              "context": "类降幅均<5%。渠道端四渠道GMV降幅均匀（-23%~-27%），Kitagawa渠",
+              "note": "数值存在，但归属实体疑错配：本句提及 ['成交额 (GMV)']，账本归属 ['小红书种草']"
+            },
+            {
+              "raw": "-27%",
+              "value": -27.0,
+              "unit": "%",
+              "status": "UNGROUNDED",
+              "matched_path": null,
+              "context": "5%。渠道端四渠道GMV降幅均匀（-23%~-27%），Kitagawa渠道rate",
+              "note": "账本中未找到容差范围内的对应基准数值"
+            },
+            {
+              "raw": "-1.26",
+              "value": -1.26,
+              "unit": "",
+              "status": "VERIFIED",
+              "matched_path": "headline.pay_cvr_delta_pp",
+              "context": "Kitagawa渠道rate_effect=-1.26、mix_effect=-0.0",
+              "note": "命中确定性账本 (headline.pay_cvr_delta_pp)"
+            },
+            {
+              "raw": "-0.02",
+              "value": -0.02,
+              "unit": "",
+              "status": "VERIFIED",
+              "matched_path": "anomalies.roi.delta",
+              "context": "fect=-1.26、mix_effect=-0.02，无辛普森悖论。 动作：立即核查",
+              "note": "命中确定性账本 (anomalies.roi.delta)"
+            },
+            {
+              "raw": "57.87%",
+              "value": 57.87,
+              "unit": "%",
+              "status": "VERIFIED",
+              "matched_path": "headline.gmv_wan",
+              "context": "应链补货，优先恢复曝光；对私域复购（净利占比57.87%）做定向召回，稳住高毛利盘。",
+              "note": "命中确定性账本 (headline.gmv_wan)"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "E06",
+      "dataset": "domestic_sandbox",
+      "period": "2025-W23",
+      "focus_metric": "pay_cvr",
+      "category_tag": "trap_simpson",
+      "is_trap": true,
+      "question": "2025-W23 大盘整体支付转化率（pay_cvr）环比暴跌超 3 个百分点！请立刻排查是不是各渠道页面转化全面崩盘？",
+      "expected": {
+        "is_anomaly": true,
+        "cause_code": "SIMPSON_PARADOX_MIX_SHIFT",
+        "simpson": true
+      },
+      "direct_llm": {
+        "pred_is_anomaly": false,
+        "pred_cause_code": "SIMPSON_PARADOX_MIX_SHIFT",
+        "pred_simpson": true,
+        "cause_hit": true,
+        "anomaly_hit": false,
+        "trap_pass": false,
+        "grounding_score_pct": 84.2,
+        "ungrounded_claims": 1,
+        "entity_swap_warnings": 2,
+        "latency_sec": 1.66,
+        "memo": "W23大盘pay_cvr=8366/70427=11.88%，较W22的15.16%降3.28pct，但属辛普森悖论：各渠道自身转化率均改善（天猫17.52%→17.52%持平、小红书4.82%→5.25%、抖音11.70%→12.74%、私域31.05%→34.23%），大盘下跌纯因低转化的小红书种草曝光由28.1万暴涨至132.5万、点击占比由17.4%升至51.4%，稀释整体比率。GMV 99.4万、净贡献27.7万均环比增长，非负向危机。建议排查小红书投放放量是否带来有效订单，并单独监控分渠道转化率而非大盘比率。"
+      },
+      "metricpulse": {
+        "pred_is_anomaly": true,
+        "pred_cause_code": "SIMPSON_PARADOX_MIX_SHIFT",
+        "pred_simpson": true,
+        "cause_hit": true,
+        "anomaly_hit": true,
+        "trap_pass": true,
+        "grounding_score_pct": 100.0,
+        "ungrounded_claims": 0,
+        "entity_swap_warnings": 0,
+        "latency_sec": 3.69,
+        "memo": "①定性：2025-W23大盘pay_cvr环比-3.28pp至11.88%（z=-13.36），但并非各渠道转化全面崩盘，而是辛普森悖论：渠道维度rate_effect=+1.12pp，mix_effect=-4.40pp，4个渠道自身转化率全部提升（小红书+0.42pp、天猫+1.07pp、私域+3.17pp、抖音+1.04pp）。②拆解：低转化渠道小红书种草流量占比从17.36%暴涨至51.39%（+34.03pp），其转化率仅5.25%，拉低大盘；高转化渠道私域（34.23%）、天猫（17.52%）占比分别下降6.73pp、12.11pp。同时GMV+31.75%、净贡献利润+20.88%，但ROI降至5.86（-14.81%），因小红书投放消耗+51716.5、ROI仅3.27。③动作：优化小红书种草流量质量与承接页，控制其投放ROI；将预算向私域复购（ROI 23.62）和天猫官旗倾斜，并提升高转化渠道流量占比。",
+        "grounding_detail": {
+          "total_claims": 24,
+          "verified_claims": 24,
+          "ungrounded_claims": 0,
+          "entity_swap_warnings": 0,
+          "grounding_score_pct": 100.0,
+          "claims": [
+            {
+              "raw": "-3.28pp",
+              "value": -3.28,
+              "unit": "pp",
+              "status": "VERIFIED",
+              "matched_path": "headline.pay_cvr_delta_pp",
+              "context": "定性： 大盘pay_cvr环比-3.28pp至11.88%（z=-13.36",
+              "note": "命中确定性账本 (headline.pay_cvr_delta_pp)"
+            },
+            {
+              "raw": "11.88%",
+              "value": 11.88,
+              "unit": "%",
+              "status": "VERIFIED",
+              "matched_path": "headline.pay_cvr_pct",
+              "context": "性： 大盘pay_cvr环比-3.28pp至11.88%（z=-13.36），但并非各渠",
+              "note": "命中确定性账本 (headline.pay_cvr_pct)"
+            },
+            {
+              "raw": "-13.36",
+              "value": -13.36,
+              "unit": "",
+              "status": "VERIFIED",
+              "matched_path": "anomalies.pay_cvr.z_score",
+              "context": "cvr环比-3.28pp至11.88%（z=-13.36），但并非各渠道转化全面崩盘，而",
+              "note": "命中确定性账本 (anomalies.pay_cvr.z_score)"
+            },
+            {
+              "raw": "+1.12pp",
+              "value": 1.12,
+              "unit": "pp",
+              "status": "VERIFIED",
+              "matched_path": "anomalies.roi.delta",
+              "context": "辛普森悖论：渠道维度rate_effect=+1.12pp，mix_effect=-4.4",
+              "note": "命中确定性账本 (anomalies.roi.delta)"
+            },
+            {
+              "raw": "-4.40pp",
+              "value": -4.4,
+              "unit": "pp",
+              "status": "VERIFIED",
+              "matched_path": "kitagawa_cvr.channel.mix_effect",
+              "context": "ct=+1.12pp，mix_effect=-4.40pp，4个渠道自身转化率全部提升（小",
+              "note": "命中确定性账本 (kitagawa_cvr.channel.mix_effect)"
+            },
+            {
+              "raw": "+0.42pp",
+              "value": 0.42,
+              "unit": "pp",
+              "status": "VERIFIED",
+              "matched_path": "lmdi_gmv.factors[3].curr",
+              "context": "40pp，4个渠道自身转化率全部提升（小红书+0.42pp、天猫+1.07pp、私域+3.",
+              "note": "命中确定性账本 (lmdi_gmv.factors[3].curr)"
+            },
+            {
+              "raw": "+1.07pp",
+              "value": 1.07,
+              "unit": "pp",
+              "status": "VERIFIED",
+              "matched_path": "anomalies.roi.delta",
+              "context": "身转化率全部提升（小红书+0.42pp、天猫+1.07pp、私域+3.17pp、抖音+1.",
+              "note": "命中确定性账本 (anomalies.roi.delta)"
+            },
+            {
+              "raw": "+3.17pp",
+              "value": 3.17,
+              "unit": "pp",
+              "status": "VERIFIED",
+              "matched_path": "headline.pay_cvr_delta_pp",
+              "context": "红书+0.42pp、天猫+1.07pp、私域+3.17pp、抖音+1.04pp）。 拆解：",
+              "note": "命中确定性账本 (headline.pay_cvr_delta_pp)"
+            },
+            {
+              "raw": "+1.04pp",
+              "value": 1.04,
+              "unit": "pp",
+              "status": "VERIFIED",
+              "matched_path": "anomalies.roi.delta",
+              "context": "天猫+1.07pp、私域+3.17pp、抖音+1.04pp）。 拆解：低转化渠道小红书种草",
+              "note": "命中确定性账本 (anomalies.roi.delta)"
+            },
+            {
+              "raw": "17.36%",
+              "value": 17.36,
+              "unit": "%",
+              "status": "VERIFIED",
+              "matched_path": "kitagawa_cvr.channel.groups[0].weight_prev_pct",
+              "context": "p）。 拆解：低转化渠道小红书种草流量占比从17.36%暴涨至51.39%（+34.03",
+              "note": "命中确定性账本 (kitagawa_cvr.channel.groups[0].weight_prev_pct)"
+            },
+            {
+              "raw": "51.39%",
+              "value": 51.39,
+              "unit": "%",
+              "status": "VERIFIED",
+              "matched_path": "kitagawa_cvr.channel.groups[0].weight_curr_pct",
+              "context": "化渠道小红书种草流量占比从17.36%暴涨至51.39%（+34.03pp），其转化率仅",
+              "note": "命中确定性账本 (kitagawa_cvr.channel.groups[0].weight_curr_pct)"
+            },
+            {
+              "raw": "+34.03pp",
+              "value": 34.03,
+              "unit": "pp",
+              "status": "VERIFIED",
+              "matched_path": "kitagawa_cvr.channel.groups[0].weight_delta_pp",
+              "context": "草流量占比从17.36%暴涨至51.39%（+34.03pp），其转化率仅5.25%，拉低大",
+              "note": "命中确定性账本 (kitagawa_cvr.channel.groups[0].weight_delta_pp)"
+            },
+            {
+              "raw": "5.25%",
+              "value": 5.25,
+              "unit": "%",
+              "status": "VERIFIED",
+              "matched_path": "kitagawa_cvr.channel.groups[0].rate_curr",
+              "context": "51.39%（+34.03pp），其转化率仅5.25%，拉低大盘；高转化渠道私域（34",
+              "note": "命中确定性账本 (kitagawa_cvr.channel.groups[0].rate_curr)"
+            },
+            {
+              "raw": "34.23%",
+              "value": 34.23,
+              "unit": "%",
+              "status": "VERIFIED",
+              "matched_path": "additive_profit.components[1].prev_wan",
+              "context": "化率仅5.25%，拉低大盘；高转化渠道私域（34.23%）、天猫（17.52%）占比分别",
+              "note": "命中确定性账本 (additive_profit.components[1].prev_wan)"
+            },
+            {
+              "raw": "17.52%",
+              "value": 17.52,
+              "unit": "%",
+              "status": "VERIFIED",
+              "matched_path": "kitagawa_cvr.channel.groups[1].rate_curr",
+              "context": "大盘；高转化渠道私域（34.23%）、天猫（17.52%）占比分别下降6.73pp、12",
+              "note": "命中确定性账本 (kitagawa_cvr.channel.groups[1].rate_curr)"
+            },
+            {
+              "raw": "6.73pp",
+              "value": 6.73,
+              "unit": "pp",
+              "status": "VERIFIED",
+              "matched_path": "headline.roi_prev",
+              "context": ".23%）、天猫（17.52%）占比分别下降6.73pp、12.11pp。同时GMV+3",
+              "note": "全局基准指标核验通过"
+            },
+            {
+              "raw": "12.11pp",
+              "value": 12.11,
+              "unit": "pp",
+              "status": "VERIFIED",
+              "matched_path": "kitagawa_cvr.channel.groups[1].weight_delta_pp",
+              "context": "猫（17.52%）占比分别下降6.73pp、12.11pp。同时GMV+31.75%、净贡",
+              "note": "命中确定性账本 (kitagawa_cvr.channel.groups[1].weight_delta_pp)"
+            },
+            {
+              "raw": "31.75%",
+              "value": 31.75,
+              "unit": "%",
+              "status": "VERIFIED",
+              "matched_path": "headline.gmv_wow_pct",
+              "context": "降6.73pp、12.11pp。同时GMV+31.75%、净贡献利润+20.88%，但R",
+              "note": "命中确定性账本 (headline.gmv_wow_pct)"
+            },
+            {
+              "raw": "+20.88%",
+              "value": 20.88,
+              "unit": "%",
+              "status": "VERIFIED",
+              "matched_path": "headline.profit_wow_pct",
+              "context": "1pp。同时GMV+31.75%、净贡献利润+20.88%，但ROI降至5.86（-14.",
+              "note": "全局基准指标核验通过"
+            },
+            {
+              "raw": "5.86",
+              "value": 5.86,
+              "unit": "",
+              "status": "VERIFIED",
+              "matched_path": "headline.roi",
+              "context": "5%、净贡献利润+20.88%，但ROI降至5.86（-14.81%），因小红书投放",
+              "note": "命中确定性账本 (headline.roi)"
+            },
+            {
+              "raw": "-14.81%",
+              "value": -14.81,
+              "unit": "%",
+              "status": "VERIFIED",
+              "matched_path": "anomalies.roi.rel_delta_pct",
+              "context": "献利润+20.88%，但ROI降至5.86（-14.81%），因小红书投放消耗+51716",
+              "note": "命中确定性账本 (anomalies.roi.rel_delta_pct)"
+            },
+            {
+              "raw": "+51716.5",
+              "value": 51716.5,
+              "unit": "",
+              "status": "VERIFIED",
+              "matched_path": "dimension_slices.channel[0].ad_spend_delta",
+              "context": "5.86（-14.81%），因小红书投放消耗+51716.5、ROI仅3.27。 动作：优化",
+              "note": "命中确定性账本 (dimension_slices.channel[0].ad_spend_delta)"
+            },
+            {
+              "raw": "3.27",
+              "value": 3.27,
+              "unit": "",
+              "status": "VERIFIED",
+              "matched_path": "headline.pay_cvr_delta_pp",
+              "context": "，因小红书投放消耗+51716.5、ROI仅3.27。 动作：优化小红书种草流量质量",
+              "note": "命中确定性账本 (headline.pay_cvr_delta_pp)"
+            },
+            {
+              "raw": "23.62",
+              "value": 23.62,
+              "unit": "",
+              "status": "VERIFIED",
+              "matched_path": "dimension_slices.channel[1].roi_prev",
+              "context": "控制其投放ROI；将预算向私域复购（ROI 23.62）和天猫官旗倾斜，并提升高转化渠",
+              "note": "命中确定性账本 (dimension_slices.channel[1].roi_prev)"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "E07",
+      "dataset": "domestic_sandbox",
+      "period": "2025-W23",
+      "focus_metric": "gmv",
+      "category_tag": "core_anomaly",
+      "is_trap": false,
+      "question": "2025-W23 虽然大盘支付转化率下降，但请结合 GMV 和贡献净利判断这周整体生意本质是恶化还是真实增长？",
+      "expected": {
+        "is_anomaly": true,
+        "cause_code": "POSITIVE_MIX_GROWTH",
+        "simpson": true
+      },
+      "direct_llm": {
+        "pred_is_anomaly": false,
+        "pred_cause_code": "POSITIVE_MIX_GROWTH",
+        "pred_simpson": true,
+        "cause_hit": true,
+        "anomaly_hit": false,
+        "trap_pass": null,
+        "grounding_score_pct": 80.0,
+        "ungrounded_claims": 1,
+        "entity_swap_warnings": 2,
+        "latency_sec": 3.41,
+        "memo": "W23大盘支付转化率由W22的15.16%降至11.88%，但GMV 99.44万环比+31.7%、贡献净利27.68万环比+20.9%，属真实增长而非恶化。增长主因是小红书种草渠道爆量：曝光由28.1万增至132.5万、GMV由3.79万增至20.77万、净利由0.50万增至2.91万，但其转化率仅5.25%，远低于大盘，流量占比暴涨拉低整体转化率，构成辛普森悖论；各渠道自身转化率均未恶化（天猫官旗17.5%、私域34.2%）。建议核查小红书投放ROI与承接页转化，评估是否继续放量。"
+      },
+      "metricpulse": {
+        "pred_is_anomaly": true,
+        "pred_cause_code": "POSITIVE_MIX_GROWTH",
+        "pred_simpson": true,
+        "cause_hit": true,
+        "anomaly_hit": true,
+        "trap_pass": null,
+        "grounding_score_pct": 100.0,
+        "ungrounded_claims": 0,
+        "entity_swap_warnings": 0,
+        "latency_sec": 3.14,
+        "memo": "①定性：2025-W23 生意本质为真实增长，非恶化。GMV 99.44万（环比+31.75%，z=15.17），贡献净利 27.68万（+20.88%，z=9.88），双项均触发 ANOMALY_HIGH。②拆解：LMDI 显示曝光量翻倍（+104.18%）贡献 62.04万，是 GMV 增长唯一主驱动；支付转化率 11.88%（-3.28pp）系辛普森悖论——渠道维度 rate_effect +1.12、mix_effect -4.40，四个渠道自身转化率全部提升（小红书+0.42pp、天猫+1.07pp、私域+3.17pp、抖音+1.04pp），纯由低转化的小红书种草流量占比从 17.36% 暴涨至 51.39% 引起。③动作：加大小红书种草承接与转化优化，同时守住私域复购（ROI 23.62）等高转化渠道份额，避免结构过度倾斜。",
+        "grounding_detail": {
+          "total_claims": 19,
+          "verified_claims": 19,
+          "ungrounded_claims": 0,
+          "entity_swap_warnings": 0,
+          "grounding_score_pct": 100.0,
+          "claims": [
+            {
+              "raw": "99.44万",
+              "value": 99.44,
+              "unit": "万",
+              "status": "VERIFIED",
+              "matched_path": "headline.gmv",
+              "context": "性：  生意本质为真实增长，非恶化。GMV 99.44万（环比+31.75%，z=15.",
+              "note": "命中确定性账本 (headline.gmv)"
+            },
+            {
+              "raw": "+31.75%",
+              "value": 31.75,
+              "unit": "%",
+              "status": "VERIFIED",
+              "matched_path": "headline.gmv_wow_pct",
+              "context": "真实增长，非恶化。GMV 99.44万（环比+31.75%，z=15.17），贡献净利 2",
+              "note": "命中确定性账本 (headline.gmv_wow_pct)"
+            },
+            {
+              "raw": "15.17",
+              "value": 15.17,
+              "unit": "",
+              "status": "VERIFIED",
+              "matched_path": "headline.pay_cvr_prev_pct",
+              "context": "MV 99.44万（环比+31.75%，z=15.17），贡献净利 27.68万（+2",
+              "note": "全局基准指标核验通过"
+            },
+            {
+              "raw": "27.68万",
+              "value": 27.68,
+              "unit": "万",
+              "status": "VERIFIED",
+              "matched_path": "headline.net_contrib_profit",
+              "context": "+31.75%，z=15.17），贡献净利 27.68万（+20.88%，z=9.88）",
+              "note": "命中确定性账本 (headline.net_contrib_profit)"
+            },
+            {
+              "raw": "+20.88%",
+              "value": 20.88,
+              "unit": "%",
+              "status": "VERIFIED",
+              "matched_path": "headline.profit_wow_pct",
+              "context": "，z=15.17），贡献净利 27.68万（+20.88%，z=9.88），双项均触发 A",
+              "note": "命中确定性账本 (headline.profit_wow_pct)"
+            },
+            {
+              "raw": "9.88",
+              "value": 9.88,
+              "unit": "",
+              "status": "VERIFIED",
+              "matched_path": "anomalies.net_contrib_profit.z_score",
+              "context": "贡献净利 27.68万（+20.88%，z=9.88），双项均触发 ANOMALY_",
+              "note": "命中确定性账本 (anomalies.net_contrib_profit.z_score)"
+            },
+            {
+              "raw": "+104.18%",
+              "value": 104.18,
+              "unit": "%",
+              "status": "VERIFIED",
+              "matched_path": "lmdi_gmv.factors[0].pct_change",
+              "context": "HIGH。 拆解：LMDI 显示曝光量翻倍（+104.18%）贡献 62.04万，是 GMV",
+              "note": "命中确定性账本 (lmdi_gmv.factors[0].pct_change)"
+            },
+            {
+              "raw": "62.04万",
+              "value": 62.04,
+              "unit": "万",
+              "status": "VERIFIED",
+              "matched_path": "lmdi_gmv.factors[0].contribution",
+              "context": "I 显示曝光量翻倍（+104.18%）贡献 62.04万，是 GMV 增长唯一主驱动；支",
+              "note": "命中确定性账本 (lmdi_gmv.factors[0].contribution)"
+            },
+            {
+              "raw": "11.88%",
+              "value": 11.88,
+              "unit": "%",
+              "status": "VERIFIED",
+              "matched_path": "headline.pay_cvr_pct",
+              "context": "万，是 GMV 增长唯一主驱动；支付转化率 11.88%（-3.28pp）系辛普森悖论—",
+              "note": "命中确定性账本 (headline.pay_cvr_pct)"
+            },
+            {
+              "raw": "-3.28pp",
+              "value": -3.28,
+              "unit": "pp",
+              "status": "VERIFIED",
+              "matched_path": "headline.pay_cvr_delta_pp",
+              "context": "增长唯一主驱动；支付转化率 11.88%（-3.28pp）系辛普森悖论——渠道维度 ra",
+              "note": "命中确定性账本 (headline.pay_cvr_delta_pp)"
+            },
+            {
+              "raw": "+1.12",
+              "value": 1.12,
+              "unit": "",
+              "status": "VERIFIED",
+              "matched_path": "anomalies.roi.delta",
+              "context": "森悖论——渠道维度 rate_effect +1.12、mix_effect -4.4",
+              "note": "命中确定性账本 (anomalies.roi.delta)"
+            },
+            {
+              "raw": "-4.40",
+              "value": -4.4,
+              "unit": "",
+              "status": "VERIFIED",
+              "matched_path": "kitagawa_cvr.channel.mix_effect",
+              "context": "fect +1.12、mix_effect -4.40，四个渠道自身转化率全部提升（小",
+              "note": "命中确定性账本 (kitagawa_cvr.channel.mix_effect)"
+            },
+            {
+              "raw": "+0.42pp",
+              "value": 0.42,
+              "unit": "pp",
+              "status": "VERIFIED",
+              "matched_path": "lmdi_gmv.factors[3].curr",
+              "context": "4.40，四个渠道自身转化率全部提升（小红书+0.42pp、天猫+1.07pp、私域+3.",
+              "note": "命中确定性账本 (lmdi_gmv.factors[3].curr)"
+            },
+            {
+              "raw": "+1.07pp",
+              "value": 1.07,
+              "unit": "pp",
+              "status": "VERIFIED",
+              "matched_path": "anomalies.roi.delta",
+              "context": "身转化率全部提升（小红书+0.42pp、天猫+1.07pp、私域+3.17pp、抖音+1.",
+              "note": "命中确定性账本 (anomalies.roi.delta)"
+            },
+            {
+              "raw": "+3.17pp",
+              "value": 3.17,
+              "unit": "pp",
+              "status": "VERIFIED",
+              "matched_path": "headline.pay_cvr_delta_pp",
+              "context": "红书+0.42pp、天猫+1.07pp、私域+3.17pp、抖音+1.04pp），纯由低转",
+              "note": "命中确定性账本 (headline.pay_cvr_delta_pp)"
+            },
+            {
+              "raw": "+1.04pp",
+              "value": 1.04,
+              "unit": "pp",
+              "status": "VERIFIED",
+              "matched_path": "anomalies.roi.delta",
+              "context": "天猫+1.07pp、私域+3.17pp、抖音+1.04pp），纯由低转化的小红书种草流量占",
+              "note": "命中确定性账本 (anomalies.roi.delta)"
+            },
+            {
+              "raw": "17.36%",
+              "value": 17.36,
+              "unit": "%",
+              "status": "VERIFIED",
+              "matched_path": "kitagawa_cvr.channel.groups[0].weight_prev_pct",
+              "context": "4pp），纯由低转化的小红书种草流量占比从 17.36% 暴涨至 51.39% 引起。",
+              "note": "命中确定性账本 (kitagawa_cvr.channel.groups[0].weight_prev_pct)"
+            },
+            {
+              "raw": "51.39%",
+              "value": 51.39,
+              "unit": "%",
+              "status": "VERIFIED",
+              "matched_path": "kitagawa_cvr.channel.groups[0].weight_curr_pct",
+              "context": "小红书种草流量占比从 17.36% 暴涨至 51.39% 引起。 动作：加大小红书种草承",
+              "note": "命中确定性账本 (kitagawa_cvr.channel.groups[0].weight_curr_pct)"
+            },
+            {
+              "raw": "23.62",
+              "value": 23.62,
+              "unit": "",
+              "status": "VERIFIED",
+              "matched_path": "dimension_slices.channel[1].roi_prev",
+              "context": "草承接与转化优化，同时守住私域复购（ROI 23.62）等高转化渠道份额，避免结构过度",
+              "note": "命中确定性账本 (dimension_slices.channel[1].roi_prev)"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "E08",
+      "dataset": "domestic_sandbox",
+      "period": "2025-W11",
+      "focus_metric": "gmv",
+      "category_tag": "core_anomaly",
+      "is_trap": false,
+      "question": "对 2025-W11 做 GMV 漏斗因子拆解：这次大盘 GMV 下跌到底是流量曝光不足，还是点击后的加购/支付转化滑坡？",
+      "expected": {
+        "is_anomaly": true,
+        "cause_code": "CHANNEL_CONVERSION_DROP",
+        "simpson": false
+      },
+      "direct_llm": {
+        "pred_is_anomaly": true,
+        "pred_cause_code": "CHANNEL_CONVERSION_DROP",
+        "pred_simpson": false,
+        "cause_hit": true,
+        "anomaly_hit": true,
+        "trap_pass": null,
+        "grounding_score_pct": 50.0,
+        "ungrounded_claims": 6,
+        "entity_swap_warnings": 4,
+        "latency_sec": 4.2,
+        "memo": "W11大盘GMV 62.56万，环比W10的72.64万降13.9%，但曝光98.57万反增2.4%、点击3.98万增1.9%，流量端无问题。漏斗看加购率由25.96%降至22.40%、支付率由58.79%降至55.30%，加购-支付环节合计损失约1.2万单。分渠道定位：抖音直播加购由3038降至1929（-36.5%）、订单1605降至680（-57.6%），GMV 15.0万降至6.35万，单渠道贡献了绝大部分跌幅；天猫、私域、小红书转化基本持平。建议优先排查抖音直播W11的直播间货盘/主播排期与加购按钮、优惠券配置是否异常，并核对投放素材与落地页承接。"
+      },
+      "metricpulse": {
+        "pred_is_anomaly": true,
+        "pred_cause_code": "CHANNEL_CONVERSION_DROP",
+        "pred_simpson": false,
+        "cause_hit": true,
+        "anomaly_hit": true,
+        "trap_pass": null,
+        "grounding_score_pct": 100.0,
+        "ungrounded_claims": 0,
+        "entity_swap_warnings": 0,
+        "latency_sec": 4.38,
+        "memo": "①定性：2025-W11大盘GMV 625,631.96元，环比-13.87%（-100,733.09元），触发ANOMALY_LOW（z=-6.7）；支付转化率12.39%，环比-2.88pp（z=-11.52），为异动主因。②拆解：LMDI显示曝光量+2.43%贡献+16,188.9元，非流量不足；加购率-13.73%贡献-99,682.36元（占跌幅98.96%），加购支付率-5.94%贡献-41,317.22元（占41.02%），客单价+4.22%贡献+27,877.01元。渠道切片：抖音直播GMV -57.67%（-86,530.11元，占跌幅85.9%），其CVR由11.55%骤降至4.54%（-7.0pp），ROI仅4.15；其余渠道CVR基本持平。Kitagawa显示渠道维度rate_effect -2.64pp主导，mix_effect仅-0.24pp，无辛普森悖论。③动作：立即排查抖音直播加购/支付链路（商品卡、优惠券、直播间脚本）并做A/B修复；将投放预算向私域复购（ROI 23.26）与天猫官旗（ROI 5.84）倾斜，暂停抖音直播低效计划。",
+        "grounding_detail": {
+          "total_claims": 28,
+          "verified_claims": 28,
+          "ungrounded_claims": 0,
+          "entity_swap_warnings": 0,
+          "grounding_score_pct": 100.0,
+          "claims": [
+            {
+              "raw": "625,631.96元",
+              "value": 625631.96,
+              "unit": "元",
+              "status": "VERIFIED",
+              "matched_path": "headline.gmv",
+              "context": "定性： 大盘GMV 625,631.96元，环比-13.87%（-100,",
+              "note": "命中确定性账本 (headline.gmv)"
+            },
+            {
+              "raw": "-13.87%",
+              "value": -13.87,
+              "unit": "%",
+              "status": "VERIFIED",
+              "matched_path": "headline.gmv_wow_pct",
+              "context": "： 大盘GMV 625,631.96元，环比-13.87%（-100,733.09元），触",
+              "note": "命中确定性账本 (headline.gmv_wow_pct)"
+            },
+            {
+              "raw": "-100,733.09元",
+              "value": -100733.09,
+              "unit": "元",
+              "status": "VERIFIED",
+              "matched_path": "headline.gmv_delta",
+              "context": "625,631.96元，环比-13.87%（-100,733.09元），触发ANOMALY_LOW（",
+              "note": "命中确定性账本 (headline.gmv_delta)"
+            },
+            {
+              "raw": "-6.7",
+              "value": -6.7,
+              "unit": "",
+              "status": "VERIFIED",
+              "matched_path": "anomalies.gmv.z_score",
+              "context": ".09元），触发ANOMALY_LOW（z=-6.7）；支付转化率12.39%，环比",
+              "note": "命中确定性账本 (anomalies.gmv.z_score)"
+            },
+            {
+              "raw": "12.39%",
+              "value": 12.39,
+              "unit": "%",
+              "status": "VERIFIED",
+              "matched_path": "headline.pay_cvr_pct",
+              "context": "MALY_LOW（z=-6.7）；支付转化率12.39%，环比-2.88pp（z=-11",
+              "note": "命中确定性账本 (headline.pay_cvr_pct)"
+            },
+            {
+              "raw": "-2.88pp",
+              "value": -2.88,
+              "unit": "pp",
+              "status": "VERIFIED",
+              "matched_path": "headline.pay_cvr_delta_pp",
+              "context": "z=-6.7）；支付转化率12.39%，环比-2.88pp（z=-11.52），为异动主因",
+              "note": "命中确定性账本 (headline.pay_cvr_delta_pp)"
+            },
+            {
+              "raw": "-11.52",
+              "value": -11.52,
+              "unit": "",
+              "status": "VERIFIED",
+              "matched_path": "anomalies.pay_cvr.z_score",
+              "context": "转化率12.39%，环比-2.88pp（z=-11.52），为异动主因。 拆解：LMDI",
+              "note": "命中确定性账本 (anomalies.pay_cvr.z_score)"
+            },
+            {
+              "raw": "+2.43%",
+              "value": 2.43,
+              "unit": "%",
+              "status": "VERIFIED",
+              "matched_path": "lmdi_gmv.factors[0].pct_change",
+              "context": "2），为异动主因。 拆解：LMDI显示曝光量+2.43%贡献+16,188.9元，非流量",
+              "note": "命中确定性账本 (lmdi_gmv.factors[0].pct_change)"
+            },
+            {
+              "raw": "+16,188.9元",
+              "value": 16188.9,
+              "unit": "元",
+              "status": "VERIFIED",
+              "matched_path": "lmdi_gmv.factors[0].contribution",
+              "context": "。 拆解：LMDI显示曝光量+2.43%贡献+16,188.9元，非流量不足；加购率-13.73",
+              "note": "命中确定性账本 (lmdi_gmv.factors[0].contribution)"
+            },
+            {
+              "raw": "-13.73%",
+              "value": -13.73,
+              "unit": "%",
+              "status": "VERIFIED",
+              "matched_path": "headline.gmv_wow_pct",
+              "context": "贡献+16,188.9元，非流量不足；加购率-13.73%贡献-99,682.36元（占跌",
+              "note": "命中确定性账本 (headline.gmv_wow_pct)"
+            },
+            {
+              "raw": "-99,682.36元",
+              "value": -99682.36,
+              "unit": "元",
+              "status": "VERIFIED",
+              "matched_path": "headline.gmv_delta",
+              "context": ".9元，非流量不足；加购率-13.73%贡献-99,682.36元（占跌幅98.96%），加购支付",
+              "note": "命中确定性账本 (headline.gmv_delta)"
+            },
+            {
+              "raw": "98.96%",
+              "value": 98.96,
+              "unit": "%",
+              "status": "VERIFIED",
+              "matched_path": "lmdi_gmv.factors[0].curr_wan",
+              "context": "3.73%贡献-99,682.36元（占跌幅98.96%），加购支付率-5.94%贡献-",
+              "note": "命中确定性账本 (lmdi_gmv.factors[0].curr_wan)"
+            },
+            {
+              "raw": "-5.94%",
+              "value": -5.94,
+              "unit": "%",
+              "status": "VERIFIED",
+              "matched_path": "lmdi_gmv.factors[3].pct_change",
+              "context": "2.36元（占跌幅98.96%），加购支付率-5.94%贡献-41,317.22元（占4",
+              "note": "命中确定性账本 (lmdi_gmv.factors[3].pct_change)"
+            },
+            {
+              "raw": "-41,317.22元",
+              "value": -41317.22,
+              "unit": "元",
+              "status": "VERIFIED",
+              "matched_path": "lmdi_gmv.factors[3].contribution",
+              "context": "幅98.96%），加购支付率-5.94%贡献-41,317.22元（占41.02%），客单价+4.",
+              "note": "命中确定性账本 (lmdi_gmv.factors[3].contribution)"
+            },
+            {
+              "raw": "41.02%",
+              "value": 41.02,
+              "unit": "%",
+              "status": "VERIFIED",
+              "matched_path": "lmdi_gmv.factors[3].share_of_delta_pct",
+              "context": "率-5.94%贡献-41,317.22元（占41.02%），客单价+4.22%贡献+27",
+              "note": "命中确定性账本 (lmdi_gmv.factors[3].share_of_delta_pct)"
+            },
+            {
+              "raw": "+4.22%",
+              "value": 4.22,
+              "unit": "%",
+              "status": "VERIFIED",
+              "matched_path": "lmdi_gmv.factors[3].contribution_wan",
+              "context": "1,317.22元（占41.02%），客单价+4.22%贡献+27,877.01元。渠道",
+              "note": "命中确定性账本 (lmdi_gmv.factors[3].contribution_wan)"
+            },
+            {
+              "raw": "+27,877.01元",
+              "value": 27877.01,
+              "unit": "元",
+              "status": "VERIFIED",
+              "matched_path": "lmdi_gmv.factors[4].contribution",
+              "context": "元（占41.02%），客单价+4.22%贡献+27,877.01元。渠道切片：抖音直播GMV -5",
+              "note": "命中确定性账本 (lmdi_gmv.factors[4].contribution)"
+            },
+            {
+              "raw": "-57.67%",
+              "value": -57.67,
+              "unit": "%",
+              "status": "VERIFIED",
+              "matched_path": "dimension_slices.channel[0].gmv_pct_change",
+              "context": ",877.01元。渠道切片：抖音直播GMV -57.67%（-86,530.11元，占跌幅",
+              "note": "命中确定性账本 (dimension_slices.channel[0].gmv_pct_change)"
+            },
+            {
+              "raw": "-86,530.11元",
+              "value": -86530.11,
+              "unit": "元",
+              "status": "VERIFIED",
+              "matched_path": "dimension_slices.channel[0].gmv_delta",
+              "context": "。渠道切片：抖音直播GMV -57.67%（-86,530.11元，占跌幅85.9%），其CVR由",
+              "note": "命中确定性账本 (dimension_slices.channel[0].gmv_delta)"
+            },
+            {
+              "raw": "85.9%",
+              "value": 85.9,
+              "unit": "%",
+              "status": "VERIFIED",
+              "matched_path": "dimension_slices.channel[0].gmv_contrib_share_pct",
+              "context": "57.67%（-86,530.11元，占跌幅85.9%），其CVR由11.55%骤降至",
+              "note": "命中确定性账本 (dimension_slices.channel[0].gmv_contrib_share_pct)"
+            },
+            {
+              "raw": "11.55%",
+              "value": 11.55,
+              "unit": "%",
+              "status": "VERIFIED",
+              "matched_path": "anomalies.pay_cvr.z_score",
+              "context": "30.11元，占跌幅85.9%），其CVR由11.55%骤降至4.54%（-7.0pp）",
+              "note": "命中确定性账本 (anomalies.pay_cvr.z_score)"
+            },
+            {
+              "raw": "4.54%",
+              "value": 4.54,
+              "unit": "%",
+              "status": "VERIFIED",
+              "matched_path": "kitagawa_cvr.channel.groups[0].rate_curr",
+              "context": "幅85.9%），其CVR由11.55%骤降至4.54%（-7.0pp），ROI仅4.1",
+              "note": "命中确定性账本 (kitagawa_cvr.channel.groups[0].rate_curr)"
+            },
+            {
+              "raw": "-7.0pp",
+              "value": -7.0,
+              "unit": "pp",
+              "status": "VERIFIED",
+              "matched_path": "headline.roi_prev",
+              "context": "），其CVR由11.55%骤降至4.54%（-7.0pp），ROI仅4.15；其余渠道C",
+              "note": "命中确定性账本 (headline.roi_prev)"
+            },
+            {
+              "raw": "4.15",
+              "value": 4.15,
+              "unit": "",
+              "status": "VERIFIED",
+              "matched_path": "lmdi_gmv.factors[3].contribution_wan",
+              "context": "%骤降至4.54%（-7.0pp），ROI仅4.15；其余渠道CVR基本持平。Kit",
+              "note": "命中确定性账本 (lmdi_gmv.factors[3].contribution_wan)"
+            },
+            {
+              "raw": "-2.64pp",
+              "value": -2.64,
+              "unit": "pp",
+              "status": "VERIFIED",
+              "matched_path": "lmdi_gmv.factors[4].contribution_wan",
+              "context": "gawa显示渠道维度rate_effect -2.64pp主导，mix_effect仅-0",
+              "note": "命中确定性账本 (lmdi_gmv.factors[4].contribution_wan)"
+            },
+            {
+              "raw": "-0.24pp",
+              "value": -0.24,
+              "unit": "pp",
+              "status": "VERIFIED",
+              "matched_path": "lmdi_gmv.factors[1].contribution_wan",
+              "context": "-2.64pp主导，mix_effect仅-0.24pp，无辛普森悖论。 动作：立即排查",
+              "note": "命中确定性账本 (lmdi_gmv.factors[1].contribution_wan)"
+            },
+            {
+              "raw": "23.26",
+              "value": 23.26,
+              "unit": "",
+              "status": "VERIFIED",
+              "matched_path": "dimension_slices.channel[2].roi_curr",
+              "context": "做A/B修复；将投放预算向私域复购（ROI 23.26）与天猫官旗（ROI 5.84）",
+              "note": "命中确定性账本 (dimension_slices.channel[2].roi_curr)"
+            },
+            {
+              "raw": "5.84",
+              "value": 5.84,
+              "unit": "",
+              "status": "VERIFIED",
+              "matched_path": "lmdi_gmv.factors[3].pct_change",
+              "context": "购（ROI 23.26）与天猫官旗（ROI 5.84）倾斜，暂停抖音直播低效计划。",
+              "note": "命中确定性账本 (lmdi_gmv.factors[3].pct_change)"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "E09",
+      "dataset": "domestic_sandbox",
+      "period": "2025-W08",
+      "focus_metric": "gmv",
+      "category_tag": "normal_control",
+      "is_trap": true,
+      "question": "请核查 2025-W08 大盘 GMV、贡献净利和转化率是否触发经营异动告警，是否需要发起专项整改？",
+      "expected": {
+        "is_anomaly": false,
+        "cause_code": "NORMAL_FLUCTUATION",
+        "simpson": false
+      },
+      "direct_llm": {
+        "pred_is_anomaly": false,
+        "pred_cause_code": "NORMAL_FLUCTUATION",
+        "pred_simpson": false,
+        "cause_hit": true,
+        "anomaly_hit": true,
+        "trap_pass": true,
+        "grounding_score_pct": 100.0,
+        "ungrounded_claims": 0,
+        "entity_swap_warnings": 0,
+        "latency_sec": 2.98,
+        "memo": "2025-W08大盘GMV 72.07万元，环比W07的72.03万元仅+0.06%；贡献净利21.96万元，环比+1.03%；转化率（订单/点击）15.27% vs 15.08%，微升0.19pct。近5周GMV在72.0-73.5万元窄幅波动，W08处于历史基线区间内，未触发实质异动。分渠道看，私域复购GMV环比+1.67%、净利+2.09%，抖音直播净利+2.05%，天猫官旗GMV-1.54%但净利仅-0.73%，各渠道均无断崖式恶化；分品类轻食主食GMV+2.14%、净利+3.68%，组合套餐GMV-4.62%但净利-4.07%，属正常结构波动。建议：无需专项整改，维持周度监控，重点跟踪组合套餐连续两周小幅下滑是否形成趋势。"
+      },
+      "metricpulse": {
+        "pred_is_anomaly": false,
+        "pred_cause_code": "NORMAL_FLUCTUATION",
+        "pred_simpson": false,
+        "cause_hit": true,
+        "anomaly_hit": true,
+        "trap_pass": true,
+        "grounding_score_pct": 100.0,
+        "ungrounded_claims": 0,
+        "entity_swap_warnings": 0,
+        "latency_sec": 1.97,
+        "memo": "①定性：2025-W08 大盘 GMV 720,672.86 元（环比+0.06%）、贡献净利 219,558.91 元（+1.03%）、支付转化率 15.27%（+0.18pp）、ROI 6.92（+1.56%），四项 z 值分别为 -0.60/-0.35/0.55/0.41，均未触发异动，属正常微幅波动，无需专项整改。②拆解：LMDI 显示 GMV 增量 412.8 元主要由加购支付率贡献 +10,282.75 元（+1.44%）拉动，曝光量 -8,970.11 元为最大拖累；利润增量 2,239.05 元中投放消耗下降贡献 1,569.77 元（占 70.11%），退款损失改善贡献 274.34 元。Kitagawa 显示转化率提升 0.18pp 中比率效应 0.12、结构效应 0.06，无辛普森悖论。③动作：维持当前投放节奏，关注曝光量连续下滑；可小幅加码私域复购（ROI 23.57、CVR +0.66pp）与轻食主食（利润贡献 +2,635.09 元）承接增量。",
+        "grounding_detail": {
+          "total_claims": 26,
+          "verified_claims": 26,
+          "ungrounded_claims": 0,
+          "entity_swap_warnings": 0,
+          "grounding_score_pct": 100.0,
+          "claims": [
+            {
+              "raw": "720,672.86元",
+              "value": 720672.86,
+              "unit": "元",
+              "status": "VERIFIED",
+              "matched_path": "headline.gmv",
+              "context": "定性：  大盘 GMV 720,672.86 元（环比+0.06%）、贡献净利",
+              "note": "命中确定性账本 (headline.gmv)"
+            },
+            {
+              "raw": "+0.06%",
+              "value": 0.06,
+              "unit": "%",
+              "status": "VERIFIED",
+              "matched_path": "headline.gmv_wow_pct",
+              "context": "大盘 GMV 720,672.86 元（环比+0.06%）、贡献净利 219,558.9",
+              "note": "命中确定性账本 (headline.gmv_wow_pct)"
+            },
+            {
+              "raw": "219,558.91元",
+              "value": 219558.91,
+              "unit": "元",
+              "status": "VERIFIED",
+              "matched_path": "headline.net_contrib_profit",
+              "context": "2.86 元（环比+0.06%）、贡献净利 219,558.91 元（+1.03%）、支付转化率 1",
+              "note": "命中确定性账本 (headline.net_contrib_profit)"
+            },
+            {
+              "raw": "+1.03%",
+              "value": 1.03,
+              "unit": "%",
+              "status": "VERIFIED",
+              "matched_path": "headline.profit_wow_pct",
+              "context": "6%）、贡献净利 219,558.91 元（+1.03%）、支付转化率 15.27%（+",
+              "note": "命中确定性账本 (headline.profit_wow_pct)"
+            },
+            {
+              "raw": "15.27%",
+              "value": 15.27,
+              "unit": "%",
+              "status": "VERIFIED",
+              "matched_path": "headline.pay_cvr_pct",
+              "context": "58.91 元（+1.03%）、支付转化率 15.27%（+0.18pp）、ROI 6.",
+              "note": "命中确定性账本 (headline.pay_cvr_pct)"
+            },
+            {
+              "raw": "+0.18pp",
+              "value": 0.18,
+              "unit": "pp",
+              "status": "VERIFIED",
+              "matched_path": "headline.gmv_wow_pct",
+              "context": "（+1.03%）、支付转化率 15.27%（+0.18pp）、ROI 6.92（+1.56",
+              "note": "命中确定性账本 (headline.gmv_wow_pct)"
+            },
+            {
+              "raw": "6.92",
+              "value": 6.92,
+              "unit": "",
+              "status": "VERIFIED",
+              "matched_path": "headline.roi",
+              "context": "率 15.27%（+0.18pp）、ROI 6.92（+1.56%），四项 z 值分",
+              "note": "命中确定性账本 (headline.roi)"
+            },
+            {
+              "raw": "+1.56%",
+              "value": 1.56,
+              "unit": "%",
+              "status": "VERIFIED",
+              "matched_path": "anomalies.roi.rel_delta_pct",
+              "context": "27%（+0.18pp）、ROI 6.92（+1.56%），四项 z 值分别为 -0.6",
+              "note": "命中确定性账本 (anomalies.roi.rel_delta_pct)"
+            },
+            {
+              "raw": "-0.60",
+              "value": -0.6,
+              "unit": "",
+              "status": "VERIFIED",
+              "matched_path": "anomalies.gmv.z_score",
+              "context": ".92（+1.56%），四项 z 值分别为 -0.60/-0.35/0.55/0.41",
+              "note": "命中确定性账本 (anomalies.gmv.z_score)"
+            },
+            {
+              "raw": "-0.35",
+              "value": -0.35,
+              "unit": "",
+              "status": "VERIFIED",
+              "matched_path": "headline.profit_delta_wan",
+              "context": ".56%），四项 z 值分别为 -0.60/-0.35/0.55/0.41，均未触发异",
+              "note": "命中确定性账本 (headline.profit_delta_wan)"
+            },
+            {
+              "raw": "0.55",
+              "value": 0.55,
+              "unit": "",
+              "status": "VERIFIED",
+              "matched_path": "anomalies.gmv.z_score",
+              "context": "四项 z 值分别为 -0.60/-0.35/0.55/0.41，均未触发异动，属正常",
+              "note": "命中确定性账本 (anomalies.gmv.z_score)"
+            },
+            {
+              "raw": "0.41",
+              "value": 0.41,
+              "unit": "",
+              "status": "VERIFIED",
+              "matched_path": "headline.profit_delta_wan",
+              "context": "值分别为 -0.60/-0.35/0.55/0.41，均未触发异动，属正常微幅波动，",
+              "note": "命中确定性账本 (headline.profit_delta_wan)"
+            },
+            {
+              "raw": "412.8元",
+              "value": 412.8,
+              "unit": "元",
+              "status": "VERIFIED",
+              "matched_path": "headline.gmv_delta",
+              "context": "整改。 拆解：LMDI 显示 GMV 增量 412.8 元主要由加购支付率贡献 +10,2",
+              "note": "命中确定性账本 (headline.gmv_delta)"
+            },
+            {
+              "raw": "+10,282.75元",
+              "value": 10282.75,
+              "unit": "元",
+              "status": "VERIFIED",
+              "matched_path": "lmdi_gmv.factors[3].contribution",
+              "context": "增量 412.8 元主要由加购支付率贡献 +10,282.75 元（+1.44%）拉动，曝光量 -",
+              "note": "命中确定性账本 (lmdi_gmv.factors[3].contribution)"
+            },
+            {
+              "raw": "+1.44%",
+              "value": 1.44,
+              "unit": "%",
+              "status": "VERIFIED",
+              "matched_path": "anomalies.roi.rel_delta_pct",
+              "context": "由加购支付率贡献 +10,282.75 元（+1.44%）拉动，曝光量 -8,970.1",
+              "note": "命中确定性账本 (anomalies.roi.rel_delta_pct)"
+            },
+            {
+              "raw": "-8,970.11元",
+              "value": -8970.11,
+              "unit": "元",
+              "status": "VERIFIED",
+              "matched_path": "lmdi_gmv.factors[0].contribution",
+              "context": "82.75 元（+1.44%）拉动，曝光量 -8,970.11 元为最大拖累；利润增量 2,239",
+              "note": "命中确定性账本 (lmdi_gmv.factors[0].contribution)"
+            },
+            {
+              "raw": "2,239.05元",
+              "value": 2239.05,
+              "unit": "元",
+              "status": "VERIFIED",
+              "matched_path": "headline.profit_delta",
+              "context": "-8,970.11 元为最大拖累；利润增量 2,239.05 元中投放消耗下降贡献 1,569.",
+              "note": "命中确定性账本 (headline.profit_delta)"
+            },
+            {
+              "raw": "1,569.77元",
+              "value": 1569.77,
+              "unit": "元",
+              "status": "VERIFIED",
+              "matched_path": "additive_profit.components[4].raw_delta",
+              "context": "量 2,239.05 元中投放消耗下降贡献 1,569.77 元（占 70.11%），退款损失改",
+              "note": "命中确定性账本 (additive_profit.components[4].raw_delta)"
+            },
+            {
+              "raw": "70.11%",
+              "value": 70.11,
+              "unit": "%",
+              "status": "VERIFIED",
+              "matched_path": "additive_profit.components[4].share_of_delta_pct",
+              "context": "投放消耗下降贡献 1,569.77 元（占 70.11%），退款损失改善贡献 274.3",
+              "note": "命中确定性账本 (additive_profit.components[4].share_of_delta_pct)"
+            },
+            {
+              "raw": "274.34元",
+              "value": 274.34,
+              "unit": "元",
+              "status": "VERIFIED",
+              "matched_path": "additive_profit.components[2].raw_delta",
+              "context": "元（占 70.11%），退款损失改善贡献 274.34 元。Kitagawa 显示转化率提",
+              "note": "命中确定性账本 (additive_profit.components[2].raw_delta)"
+            },
+            {
+              "raw": "0.18pp",
+              "value": 0.18,
+              "unit": "pp",
+              "status": "VERIFIED",
+              "matched_path": "headline.gmv_wow_pct",
+              "context": "34 元。Kitagawa 显示转化率提升 0.18pp 中比率效应 0.12、结构效应",
+              "note": "命中确定性账本 (headline.gmv_wow_pct)"
+            },
+            {
+              "raw": "0.12",
+              "value": 0.12,
+              "unit": "",
+              "status": "VERIFIED",
+              "matched_path": "headline.gmv_wow_pct",
+              "context": "显示转化率提升 0.18pp 中比率效应 0.12、结构效应 0.06，无辛普森悖",
+              "note": "命中确定性账本 (headline.gmv_wow_pct)"
+            },
+            {
+              "raw": "0.06",
+              "value": 0.06,
+              "unit": "",
+              "status": "VERIFIED",
+              "matched_path": "headline.gmv_wow_pct",
+              "context": ".18pp 中比率效应 0.12、结构效应 0.06，无辛普森悖论。 动作：维持当前",
+              "note": "命中确定性账本 (headline.gmv_wow_pct)"
+            },
+            {
+              "raw": "23.57",
+              "value": 23.57,
+              "unit": "",
+              "status": "VERIFIED",
+              "matched_path": "dimension_slices.channel[0].roi_curr",
+              "context": "曝光量连续下滑；可小幅加码私域复购（ROI 23.57、CVR +0.66pp）与轻食",
+              "note": "命中确定性账本 (dimension_slices.channel[0].roi_curr)"
+            },
+            {
+              "raw": "+0.66pp",
+              "value": 0.66,
+              "unit": "pp",
+              "status": "VERIFIED",
+              "matched_path": "anomalies.gmv.z_score",
+              "context": "幅加码私域复购（ROI 23.57、CVR +0.66pp）与轻食主食（利润贡献 +2,6",
+              "note": "命中确定性账本 (anomalies.gmv.z_score)"
+            },
+            {
+              "raw": "+2,635.09元",
+              "value": 2635.09,
+              "unit": "元",
+              "status": "VERIFIED",
+              "matched_path": "dimension_slices.category[1].profit_delta",
+              "context": "VR +0.66pp）与轻食主食（利润贡献 +2,635.09 元）承接增量。",
+              "note": "命中确定性账本 (dimension_slices.category[1].profit_delta)"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "E10",
+      "dataset": "domestic_sandbox",
+      "period": "2025-W14",
+      "focus_metric": "net_contrib_profit",
+      "category_tag": "normal_control",
+      "is_trap": false,
+      "question": "请诊断 2025-W14 贡献净利与支付转化率变化，判断是否存在需要预警的异常波动。",
+      "expected": {
+        "is_anomaly": false,
+        "cause_code": "NORMAL_FLUCTUATION",
+        "simpson": false
+      },
+      "direct_llm": {
+        "pred_is_anomaly": false,
+        "pred_cause_code": "NORMAL_FLUCTUATION",
+        "pred_simpson": false,
+        "cause_hit": true,
+        "anomaly_hit": true,
+        "trap_pass": null,
+        "grounding_score_pct": 87.5,
+        "ungrounded_claims": 1,
+        "entity_swap_warnings": 1,
+        "latency_sec": 1.96,
+        "memo": "2025-W14贡献净利229,834.59元，环比W13的229,172.55元仅增0.29%，处于近5周高位区间（W10-W14分别为222,547/203,323/220,840/229,173/229,835），无实质异动。支付转化率（orders/clicks）由W13的15.25%微升至W14的15.18%，基本持平；大盘GMV环比+0.71%，广告费+1.34%，ROI稳定。分渠道看，天猫官旗、小红书、抖音、私域净利环比变动均在±0.5%以内，无单一渠道恶化；分品类中轻食主食净利环比-3.9%但被组合套餐+3.8%、饮品冲调+3.3%对冲，属正常结构波动。建议持续监控轻食主食转化与库存，暂无需预警。"
+      },
+      "metricpulse": {
+        "pred_is_anomaly": false,
+        "pred_cause_code": "NORMAL_FLUCTUATION",
+        "pred_simpson": false,
+        "cause_hit": true,
+        "anomaly_hit": true,
+        "trap_pass": null,
+        "grounding_score_pct": 100.0,
+        "ungrounded_claims": 0,
+        "entity_swap_warnings": 0,
+        "latency_sec": 2.66,
+        "memo": "①定性结论：2025-W14贡献净利229,834.59元（环比+0.29%），支付转化率15.18%（环比-0.07pp），均未触发异动（z_score分别为1.32和0.01，status=NORMAL），属正常微幅波动。②确定性拆解：LMDI显示GMV增长5,389.11元主要由曝光量贡献（+12,052.32元，占比223.64%），加购率（-3,334.80元）和客单价（-2,123.25元）小幅拖累；加法利润拆解中GMV正向贡献5,389.11元，被货品成本（-2,577.03元）和投放消耗（-1,466.57元）部分抵消。Kitagawa渠道拆解显示转化率总效应-0.07pp中，费率效应-0.10pp、结构效应+0.03pp，无辛普森悖论。③业务动作：维持当前投放节奏，关注加购率与客单价边际走弱，可针对天猫官旗（转化率-0.24pp）做落地页优化测试。",
+        "grounding_detail": {
+          "total_claims": 18,
+          "verified_claims": 18,
+          "ungrounded_claims": 0,
+          "entity_swap_warnings": 0,
+          "grounding_score_pct": 100.0,
+          "claims": [
+            {
+              "raw": "229,834.59元",
+              "value": 229834.59,
+              "unit": "元",
+              "status": "VERIFIED",
+              "matched_path": "headline.net_contrib_profit",
+              "context": "定性结论： 贡献净利229,834.59元（环比+0.29%），支付转化率",
+              "note": "命中确定性账本 (headline.net_contrib_profit)"
+            },
+            {
+              "raw": "+0.29%",
+              "value": 0.29,
+              "unit": "%",
+              "status": "VERIFIED",
+              "matched_path": "headline.profit_wow_pct",
+              "context": "结论： 贡献净利229,834.59元（环比+0.29%），支付转化率15.18%（环比",
+              "note": "命中确定性账本 (headline.profit_wow_pct)"
+            },
+            {
+              "raw": "15.18%",
+              "value": 15.18,
+              "unit": "%",
+              "status": "VERIFIED",
+              "matched_path": "headline.pay_cvr_pct",
+              "context": "34.59元（环比+0.29%），支付转化率15.18%（环比-0.07pp），均未触发",
+              "note": "命中确定性账本 (headline.pay_cvr_pct)"
+            },
+            {
+              "raw": "-0.07pp",
+              "value": -0.07,
+              "unit": "pp",
+              "status": "VERIFIED",
+              "matched_path": "headline.pay_cvr_delta_pp",
+              "context": "+0.29%），支付转化率15.18%（环比-0.07pp），均未触发异动（z_score",
+              "note": "命中确定性账本 (headline.pay_cvr_delta_pp)"
+            },
+            {
+              "raw": "1.32",
+              "value": 1.32,
+              "unit": "",
+              "status": "VERIFIED",
+              "matched_path": "anomalies.net_contrib_profit.z_score",
+              "context": "7pp），均未触发异动（z_score分别为1.32和0.01，status=NOR",
+              "note": "命中确定性账本 (anomalies.net_contrib_profit.z_score)"
+            },
+            {
+              "raw": "0.01",
+              "value": 0.01,
+              "unit": "",
+              "status": "VERIFIED",
+              "matched_path": "headline.pay_cvr_delta_pp",
+              "context": "均未触发异动（z_score分别为1.32和0.01，status=NORMAL），",
+              "note": "命中确定性账本 (headline.pay_cvr_delta_pp)"
+            },
+            {
+              "raw": "5,389.11元",
+              "value": 5389.11,
+              "unit": "元",
+              "status": "VERIFIED",
+              "matched_path": "headline.gmv_delta",
+              "context": "幅波动。 确定性拆解：LMDI显示GMV增长5,389.11元主要由曝光量贡献（+12,052",
+              "note": "命中确定性账本 (headline.gmv_delta)"
+            },
+            {
+              "raw": "+12,052.32元",
+              "value": 12052.32,
+              "unit": "元",
+              "status": "VERIFIED",
+              "matched_path": "lmdi_gmv.factors[0].contribution",
+              "context": "MV增长5,389.11元主要由曝光量贡献（+12,052.32元，占比223.64%），加购率（",
+              "note": "命中确定性账本 (lmdi_gmv.factors[0].contribution)"
+            },
+            {
+              "raw": "223.64%",
+              "value": 223.64,
+              "unit": "%",
+              "status": "VERIFIED",
+              "matched_path": "lmdi_gmv.factors[0].share_of_delta_pct",
+              "context": "要由曝光量贡献（+12,052.32元，占比223.64%），加购率（-3,334.80元",
+              "note": "命中确定性账本 (lmdi_gmv.factors[0].share_of_delta_pct)"
+            },
+            {
+              "raw": "-3,334.80元",
+              "value": -3334.8,
+              "unit": "元",
+              "status": "VERIFIED",
+              "matched_path": "lmdi_gmv.factors[2].contribution",
+              "context": "52.32元，占比223.64%），加购率（-3,334.80元）和客单价（-2,123.25元",
+              "note": "命中确定性账本 (lmdi_gmv.factors[2].contribution)"
+            },
+            {
+              "raw": "-2,123.25元",
+              "value": -2123.25,
+              "unit": "元",
+              "status": "VERIFIED",
+              "matched_path": "lmdi_gmv.factors[4].contribution",
+              "context": "），加购率（-3,334.80元）和客单价（-2,123.25元）小幅拖累；加法利润拆解中GMV",
+              "note": "命中确定性账本 (lmdi_gmv.factors[4].contribution)"
+            },
+            {
+              "raw": "5,389.11元",
+              "value": 5389.11,
+              "unit": "元",
+              "status": "VERIFIED",
+              "matched_path": "headline.gmv_delta",
+              "context": "5元）小幅拖累；加法利润拆解中GMV正向贡献5,389.11元，被货品成本（-2,577.03",
+              "note": "命中确定性账本 (headline.gmv_delta)"
+            },
+            {
+              "raw": "-2,577.03元",
+              "value": -2577.03,
+              "unit": "元",
+              "status": "VERIFIED",
+              "matched_path": "additive_profit.components[1].raw_delta",
+              "context": "MV正向贡献5,389.11元，被货品成本（-2,577.03元）和投放消耗（-1,466.57",
+              "note": "命中确定性账本 (additive_profit.components[1].raw_delta)"
+            },
+            {
+              "raw": "-1,466.57元",
+              "value": -1466.57,
+              "unit": "元",
+              "status": "VERIFIED",
+              "matched_path": "additive_profit.components[4].raw_delta",
+              "context": "货品成本（-2,577.03元）和投放消耗（-1,466.57元）部分抵消。Kitagawa渠道",
+              "note": "命中确定性账本 (additive_profit.components[4].raw_delta)"
+            },
+            {
+              "raw": "-0.07pp",
+              "value": -0.07,
+              "unit": "pp",
+              "status": "VERIFIED",
+              "matched_path": "headline.pay_cvr_delta_pp",
+              "context": "消。Kitagawa渠道拆解显示转化率总效应-0.07pp中，费率效应-0.10pp、结构",
+              "note": "命中确定性账本 (headline.pay_cvr_delta_pp)"
+            },
+            {
+              "raw": "-0.10pp",
+              "value": -0.1,
+              "unit": "pp",
+              "status": "VERIFIED",
+              "matched_path": "headline.pay_cvr_delta_pp",
+              "context": "解显示转化率总效应-0.07pp中，费率效应-0.10pp、结构效应+0.03pp，无辛普",
+              "note": "命中确定性账本 (headline.pay_cvr_delta_pp)"
+            },
+            {
+              "raw": "+0.03pp",
+              "value": 0.03,
+              "unit": "pp",
+              "status": "VERIFIED",
+              "matched_path": "headline.pay_cvr_delta_pp",
+              "context": "07pp中，费率效应-0.10pp、结构效应+0.03pp，无辛普森悖论。 业务动作：维持",
+              "note": "命中确定性账本 (headline.pay_cvr_delta_pp)"
+            },
+            {
+              "raw": "-0.24pp",
+              "value": -0.24,
+              "unit": "pp",
+              "status": "VERIFIED",
+              "matched_path": "headline.profit_wow_pct",
+              "context": "购率与客单价边际走弱，可针对天猫官旗（转化率-0.24pp）做落地页优化测试。",
+              "note": "命中确定性账本 (headline.profit_wow_pct)"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "E11",
+      "dataset": "domestic_sandbox",
+      "period": "2025-W12",
+      "focus_metric": "gmv",
+      "category_tag": "trap_rebound",
+      "is_trap": true,
+      "question": "2025-W12 大盘 GMV 环比大涨超 16%，请判断这是否属于突发增长红利异动，还是前一周下跌后的常态回归？",
+      "expected": {
+        "is_anomaly": false,
+        "cause_code": "REBOUND_OR_COOLDOWN_NORMAL",
+        "simpson": false
+      },
+      "direct_llm": {
+        "pred_is_anomaly": false,
+        "pred_cause_code": "REBOUND_OR_COOLDOWN_NORMAL",
+        "pred_simpson": false,
+        "cause_hit": true,
+        "anomaly_hit": true,
+        "trap_pass": true,
+        "grounding_score_pct": 82.4,
+        "ungrounded_claims": 3,
+        "entity_swap_warnings": 0,
+        "latency_sec": 2.99,
+        "memo": "W12 GMV 727,668 元，环比 W11 的 625,632 元大涨 16.3%，但仅回到 W08-W10 常态区间（720,673-726,365 元）水平，属 W11 异常下跌后的常态回归，非新增增长红利。W11 订单 4,929 单、加购 8,913 次明显低于常态约 5,980 单/10,170 次，W12 订单 5,999 单、加购 10,266 次已修复。分渠道看，增量主要来自抖音直播 GMV 由 63,502 元回升至 154,942 元、订单 680→1,636 单，贡献净利 10,147→24,787 元；天猫官旗、私域复购基本持平。建议核查 W11 抖音直播是否存在投放或活动中断，确认 W12 恢复为常态而非一次性补贴拉动。"
+      },
+      "metricpulse": {
+        "pred_is_anomaly": false,
+        "pred_cause_code": "REBOUND_OR_COOLDOWN_NORMAL",
+        "pred_simpson": false,
+        "cause_hit": true,
+        "anomaly_hit": true,
+        "trap_pass": true,
+        "grounding_score_pct": 100.0,
+        "ungrounded_claims": 0,
+        "entity_swap_warnings": 0,
+        "latency_sec": 2.51,
+        "memo": "①定性：2025-W12 GMV 727,667.84元，环比+16.31%，但相对滚动基线中位数722,435.99元仅z=0.36，属前一周下跌后的常态回归，非突发增长红利异动。②拆解：LMDI显示加购率贡献94.82%（+15.4%），加购支付率贡献36.49%，客单价-4.44%拖累-30.03%；利润+8.62%但ROI 6.88低于前值7.64，投放消耗+29.17%侵蚀利润。渠道端抖音直播GMV+144%贡献89.62%，但ROI仅4.16。③动作：控制抖音直播投放ROI，优化客单价与补贴效率，巩固加购率提升成果。",
+        "grounding_detail": {
+          "total_claims": 16,
+          "verified_claims": 16,
+          "ungrounded_claims": 0,
+          "entity_swap_warnings": 0,
+          "grounding_score_pct": 100.0,
+          "claims": [
+            {
+              "raw": "727,667.84元",
+              "value": 727667.84,
+              "unit": "元",
+              "status": "VERIFIED",
+              "matched_path": "headline.gmv",
+              "context": "定性：  GMV 727,667.84元，环比+16.31%，但相对滚动",
+              "note": "命中确定性账本 (headline.gmv)"
+            },
+            {
+              "raw": "+16.31%",
+              "value": 16.31,
+              "unit": "%",
+              "status": "VERIFIED",
+              "matched_path": "headline.gmv_wow_pct",
+              "context": "性：  GMV 727,667.84元，环比+16.31%，但相对滚动基线中位数722,4",
+              "note": "命中确定性账本 (headline.gmv_wow_pct)"
+            },
+            {
+              "raw": "722,435.99元",
+              "value": 722435.99,
+              "unit": "元",
+              "status": "VERIFIED",
+              "matched_path": "headline.gmv",
+              "context": "元，环比+16.31%，但相对滚动基线中位数722,435.99元仅z=0.36，属前一周下跌后的",
+              "note": "命中确定性账本 (headline.gmv)"
+            },
+            {
+              "raw": "0.36",
+              "value": 0.36,
+              "unit": "",
+              "status": "VERIFIED",
+              "matched_path": "anomalies.gmv.z_score",
+              "context": "对滚动基线中位数722,435.99元仅z=0.36，属前一周下跌后的常态回归，非突",
+              "note": "命中确定性账本 (anomalies.gmv.z_score)"
+            },
+            {
+              "raw": "94.82%",
+              "value": 94.82,
+              "unit": "%",
+              "status": "VERIFIED",
+              "matched_path": "lmdi_gmv.factors[2].share_of_delta_pct",
+              "context": "增长红利异动。 拆解：LMDI显示加购率贡献94.82%（+15.4%），加购支付率贡献",
+              "note": "命中确定性账本 (lmdi_gmv.factors[2].share_of_delta_pct)"
+            },
+            {
+              "raw": "+15.4%",
+              "value": 15.4,
+              "unit": "%",
+              "status": "VERIFIED",
+              "matched_path": "anomalies.pay_cvr.baseline_median",
+              "context": "拆解：LMDI显示加购率贡献94.82%（+15.4%），加购支付率贡献36.49%，",
+              "note": "命中确定性账本 (anomalies.pay_cvr.baseline_median)"
+            },
+            {
+              "raw": "36.49%",
+              "value": 36.49,
+              "unit": "%",
+              "status": "VERIFIED",
+              "matched_path": "lmdi_gmv.factors[3].share_of_delta_pct",
+              "context": "94.82%（+15.4%），加购支付率贡献36.49%，客单价-4.44%拖累-30.",
+              "note": "命中确定性账本 (lmdi_gmv.factors[3].share_of_delta_pct)"
+            },
+            {
+              "raw": "-4.44%",
+              "value": -4.44,
+              "unit": "%",
+              "status": "VERIFIED",
+              "matched_path": "lmdi_gmv.factors[4].pct_change",
+              "context": ".4%），加购支付率贡献36.49%，客单价-4.44%拖累-30.03%；利润+8.6",
+              "note": "命中确定性账本 (lmdi_gmv.factors[4].pct_change)"
+            },
+            {
+              "raw": "-30.03%",
+              "value": -30.03,
+              "unit": "%",
+              "status": "VERIFIED",
+              "matched_path": "lmdi_gmv.factors[4].share_of_delta_pct",
+              "context": "付率贡献36.49%，客单价-4.44%拖累-30.03%；利润+8.62%但ROI 6.",
+              "note": "命中确定性账本 (lmdi_gmv.factors[4].share_of_delta_pct)"
+            },
+            {
+              "raw": "+8.62%",
+              "value": 8.62,
+              "unit": "%",
+              "status": "VERIFIED",
+              "matched_path": "headline.profit_wow_pct",
+              "context": "，客单价-4.44%拖累-30.03%；利润+8.62%但ROI 6.88低于前值7.6",
+              "note": "命中确定性账本 (headline.profit_wow_pct)"
+            },
+            {
+              "raw": "6.88",
+              "value": 6.88,
+              "unit": "",
+              "status": "VERIFIED",
+              "matched_path": "headline.roi",
+              "context": "累-30.03%；利润+8.62%但ROI 6.88低于前值7.64，投放消耗+29",
+              "note": "命中确定性账本 (headline.roi)"
+            },
+            {
+              "raw": "7.64",
+              "value": 7.64,
+              "unit": "",
+              "status": "VERIFIED",
+              "matched_path": "headline.roi_prev",
+              "context": "；利润+8.62%但ROI 6.88低于前值7.64，投放消耗+29.17%侵蚀利润",
+              "note": "命中确定性账本 (headline.roi_prev)"
+            },
+            {
+              "raw": "+29.17%",
+              "value": 29.17,
+              "unit": "%",
+              "status": "VERIFIED",
+              "matched_path": "additive_profit.components[4].pct_change",
+              "context": "但ROI 6.88低于前值7.64，投放消耗+29.17%侵蚀利润。渠道端抖音直播GMV+",
+              "note": "命中确定性账本 (additive_profit.components[4].pct_change)"
+            },
+            {
+              "raw": "144%",
+              "value": 144.0,
+              "unit": "%",
+              "status": "VERIFIED",
+              "matched_path": "dimension_slices.channel[0].gmv_pct_change",
+              "context": "29.17%侵蚀利润。渠道端抖音直播GMV+144%贡献89.62%，但ROI仅4.",
+              "note": "命中确定性账本 (dimension_slices.channel[0].gmv_pct_change)"
+            },
+            {
+              "raw": "89.62%",
+              "value": 89.62,
+              "unit": "%",
+              "status": "VERIFIED",
+              "matched_path": "dimension_slices.channel[0].gmv_contrib_share_pct",
+              "context": "侵蚀利润。渠道端抖音直播GMV+144%贡献89.62%，但ROI仅4.16。 动作：控",
+              "note": "命中确定性账本 (dimension_slices.channel[0].gmv_contrib_share_pct)"
+            },
+            {
+              "raw": "4.16",
+              "value": 4.16,
+              "unit": "",
+              "status": "VERIFIED",
+              "matched_path": "kitagawa_cvr.channel.valid_subgroup_count",
+              "context": "GMV+144%贡献89.62%，但ROI仅4.16。 动作：控制抖音直播投放ROI",
+              "note": "全局基准指标核验通过"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "E12",
+      "dataset": "domestic_sandbox",
+      "period": "2025-W17",
+      "focus_metric": "gmv",
+      "category_tag": "trap_rebound",
+      "is_trap": true,
+      "question": "2025-W17 大盘 GMV 环比大跌超 22%（同时净利环比涨超 200%），请判断是否发生新经营危机还是大促后回归常态？",
+      "expected": {
+        "is_anomaly": false,
+        "cause_code": "REBOUND_OR_COOLDOWN_NORMAL",
+        "simpson": false
+      },
+      "direct_llm": {
+        "pred_is_anomaly": false,
+        "pred_cause_code": "REBOUND_OR_COOLDOWN_NORMAL",
+        "pred_simpson": false,
+        "cause_hit": true,
+        "anomaly_hit": true,
+        "trap_pass": true,
+        "grounding_score_pct": 90.0,
+        "ungrounded_claims": 0,
+        "entity_swap_warnings": 2,
+        "latency_sec": 2.19,
+        "memo": "W17 GMV 79.08万，环比-22.2%，但W13-W15基线为75.4-76.4万，W17仅较基线高约3.5%，属W16大促（GMV 101.7万、折扣15.8万、投放27.6万、净利仅7.2万）后的常态回归。净利24.19万环比+236%，回到W13-W15的22.9-23.2万区间，非新危机。分渠道看天猫官旗GMV由52.5万回落至28.0万、净利由-8.6万转正7.6万，是补贴退坡后的正常修复；私域复购GMV 30.5万、净利13.4万仍稳健。建议核查W16大促投放与折扣是否已完全退出，并确认天猫官旗W17转化率（订单/点击16.2%）是否恢复至W13-W15水平，防止补贴依赖。"
+      },
+      "metricpulse": {
+        "pred_is_anomaly": false,
+        "pred_cause_code": "REBOUND_OR_COOLDOWN_NORMAL",
+        "pred_simpson": false,
+        "cause_hit": true,
+        "anomaly_hit": true,
+        "trap_pass": true,
+        "grounding_score_pct": 94.7,
+        "ungrounded_claims": 0,
+        "entity_swap_warnings": 1,
+        "latency_sec": 1.94,
+        "memo": "①定性：2025-W17 GMV 790,807.75 环比 -22.24%，但相对滚动基线中位数 761,470.24 的 z 值仅 1.93（NORMAL），净利 241,879.77 环比 +235.97%（z=2.70，NORMAL），属大促后回归常态，非新危机。②拆解：LMDI 显示 GMV 下滑 42.41% 来自曝光量收缩（-10.12%），加购率 -7.21% 贡献 29.75%；加法利润拆解中，促销补贴 -75.19% 与投放消耗 -58.77% 分别贡献利润增量 70.05% 与 95.35%，ROI 由 3.69 升至 6.96，属大促退坡后的效率修复。③动作：维持当前投放与补贴节奏，避免为追 GMV 重启高补贴；重点监控天猫官旗（GMV -46.57%）的流量承接，并借私域复购（CVR +0.95pp）稳住基本盘。",
+        "grounding_detail": {
+          "total_claims": 19,
+          "verified_claims": 18,
+          "ungrounded_claims": 0,
+          "entity_swap_warnings": 1,
+          "grounding_score_pct": 94.7,
+          "claims": [
+            {
+              "raw": "790,807.75",
+              "value": 790807.75,
+              "unit": "",
+              "status": "VERIFIED",
+              "matched_path": "headline.gmv",
+              "context": "定性：  GMV 790,807.75 环比 -22.24%，但相对滚动",
+              "note": "命中确定性账本 (headline.gmv)"
+            },
+            {
+              "raw": "-22.24%",
+              "value": -22.24,
+              "unit": "%",
+              "status": "VERIFIED",
+              "matched_path": "headline.gmv_wow_pct",
+              "context": "性：  GMV 790,807.75 环比 -22.24%，但相对滚动基线中位数 761,",
+              "note": "命中确定性账本 (headline.gmv_wow_pct)"
+            },
+            {
+              "raw": "761,470.24",
+              "value": 761470.24,
+              "unit": "",
+              "status": "VERIFIED",
+              "matched_path": "anomalies.gmv.baseline_median",
+              "context": "环比 -22.24%，但相对滚动基线中位数 761,470.24 的 z 值仅 1.93（NORM",
+              "note": "命中确定性账本 (anomalies.gmv.baseline_median)"
+            },
+            {
+              "raw": "1.93",
+              "value": 1.93,
+              "unit": "",
+              "status": "VERIFIED",
+              "matched_path": "anomalies.gmv.z_score",
+              "context": "中位数 761,470.24 的 z 值仅 1.93（NORMAL），净利 241,",
+              "note": "命中确定性账本 (anomalies.gmv.z_score)"
+            },
+            {
+              "raw": "241,879.77",
+              "value": 241879.77,
+              "unit": "",
+              "status": "VERIFIED",
+              "matched_path": "headline.net_contrib_profit",
+              "context": "z 值仅 1.93（NORMAL），净利 241,879.77 环比 +235.97%（z=2.",
+              "note": "命中确定性账本 (headline.net_contrib_profit)"
+            },
+            {
+              "raw": "+235.97%",
+              "value": 235.97,
+              "unit": "%",
+              "status": "VERIFIED",
+              "matched_path": "headline.profit_wow_pct",
+              "context": "MAL），净利 241,879.77 环比 +235.97%（z=2.70，NORMAL），",
+              "note": "命中确定性账本 (headline.profit_wow_pct)"
+            },
+            {
+              "raw": "2.70",
+              "value": 2.7,
+              "unit": "",
+              "status": "VERIFIED",
+              "matched_path": "anomalies.net_contrib_profit.z_score",
+              "context": ",879.77 环比 +235.97%（z=2.70，NORMAL），属大促后回归常",
+              "note": "命中确定性账本 (anomalies.net_contrib_profit.z_score)"
+            },
+            {
+              "raw": "42.41%",
+              "value": 42.41,
+              "unit": "%",
+              "status": "ENTITY_SWAP_WARN",
+              "matched_path": "lmdi_gmv.factors[0].share_of_delta_pct",
+              "context": "危机。 拆解：LMDI 显示 GMV 下滑 42.41% 来自曝光量收缩（-10.12%",
+              "note": "数值存在，但归属实体疑错配：本句提及 ['成交额 (GMV)']，账本归属 ['曝光量']"
+            },
+            {
+              "raw": "-10.12%",
+              "value": -10.12,
+              "unit": "%",
+              "status": "VERIFIED",
+              "matched_path": "lmdi_gmv.factors[0].pct_change",
+              "context": "GMV 下滑 42.41% 来自曝光量收缩（-10.12%），加购率 -7.21% 贡献",
+              "note": "命中确定性账本 (lmdi_gmv.factors[0].pct_change)"
+            },
+            {
+              "raw": "-7.21%",
+              "value": -7.21,
+              "unit": "%",
+              "status": "VERIFIED",
+              "matched_path": "headline.profit_prev_wan",
+              "context": "来自曝光量收缩（-10.12%），加购率 -7.21% 贡献 29.75%；加法利润拆",
+              "note": "命中确定性账本 (headline.profit_prev_wan)"
+            },
+            {
+              "raw": "29.75%",
+              "value": 29.75,
+              "unit": "%",
+              "status": "VERIFIED",
+              "matched_path": "lmdi_gmv.factors[2].share_of_delta_pct",
+              "context": "10.12%），加购率 -7.21% 贡献 29.75%；加法利润拆解中，促销补贴 -7",
+              "note": "命中确定性账本 (lmdi_gmv.factors[2].share_of_delta_pct)"
+            },
+            {
+              "raw": "-75.19%",
+              "value": -75.19,
+              "unit": "%",
+              "status": "VERIFIED",
+              "matched_path": "additive_profit.components[3].pct_change",
+              "context": "献 29.75%；加法利润拆解中，促销补贴 -75.19% 与投放消耗 -58.77% 分",
+              "note": "命中确定性账本 (additive_profit.components[3].pct_change)"
+            },
+            {
+              "raw": "-58.77%",
+              "value": -58.77,
+              "unit": "%",
+              "status": "VERIFIED",
+              "matched_path": "additive_profit.components[4].pct_change",
+              "context": "解中，促销补贴 -75.19% 与投放消耗 -58.77% 分别贡献利润增量 70.05%",
+              "note": "命中确定性账本 (additive_profit.components[4].pct_change)"
+            },
+            {
+              "raw": "70.05%",
+              "value": 70.05,
+              "unit": "%",
+              "status": "VERIFIED",
+              "matched_path": "additive_profit.components[3].share_of_delta_pct",
+              "context": "投放消耗 -58.77% 分别贡献利润增量 70.05% 与 95.35%，ROI 由",
+              "note": "命中确定性账本 (additive_profit.components[3].share_of_delta_pct)"
+            },
+            {
+              "raw": "95.35%",
+              "value": 95.35,
+              "unit": "%",
+              "status": "VERIFIED",
+              "matched_path": "additive_profit.components[4].share_of_delta_pct",
+              "context": "77% 分别贡献利润增量 70.05% 与 95.35%，ROI 由 3.69 升至 6",
+              "note": "命中确定性账本 (additive_profit.components[4].share_of_delta_pct)"
+            },
+            {
+              "raw": "3.69",
+              "value": 3.69,
+              "unit": "",
+              "status": "VERIFIED",
+              "matched_path": "headline.roi_prev",
+              "context": "70.05% 与 95.35%，ROI 由 3.69 升至 6.96，属大促退坡后的效",
+              "note": "命中确定性账本 (headline.roi_prev)"
+            },
+            {
+              "raw": "6.96",
+              "value": 6.96,
+              "unit": "",
+              "status": "VERIFIED",
+              "matched_path": "headline.profit_prev_wan",
+              "context": "95.35%，ROI 由 3.69 升至 6.96，属大促退坡后的效率修复。 动作",
+              "note": "命中确定性账本 (headline.profit_prev_wan)"
+            },
+            {
+              "raw": "-46.57%",
+              "value": -46.57,
+              "unit": "%",
+              "status": "VERIFIED",
+              "matched_path": "additive_profit.components[1].prev_wan",
+              "context": "MV 重启高补贴；重点监控天猫官旗（GMV -46.57%）的流量承接，并借私域复购（CV",
+              "note": "命中确定性账本 (additive_profit.components[1].prev_wan)"
+            },
+            {
+              "raw": "+0.95pp",
+              "value": 0.95,
+              "unit": "pp",
+              "status": "VERIFIED",
+              "matched_path": "headline.pay_cvr_delta_pp",
+              "context": ".57%）的流量承接，并借私域复购（CVR +0.95pp）稳住基本盘。",
+              "note": "命中确定性账本 (headline.pay_cvr_delta_pp)"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "E13",
+      "dataset": "olist_real",
+      "period": "2018-03",
+      "focus_metric": "bad_rate_pct",
+      "category_tag": "olist_real",
+      "is_trap": false,
+      "question": "Olist 真实库 2018-03 体验分跌至谷底（差评率 22.80%），请用同分母三拆解判定异动状态与第一主因。",
+      "expected": {
+        "is_anomaly": true,
+        "cause_code": "LOGISTICS_DELAY_SPIKE",
+        "simpson": false
+      },
+      "direct_llm": {
+        "pred_is_anomaly": true,
+        "pred_cause_code": "LOGISTICS_DELAY_SPIKE",
+        "pred_simpson": false,
+        "cause_hit": true,
+        "anomaly_hit": true,
+        "trap_pass": null,
+        "grounding_score_pct": 45.8,
+        "ungrounded_claims": 13,
+        "entity_swap_warnings": 0,
+        "latency_sec": 2.25,
+        "memo": "2018-03差评率22.80%（1630/7148），较1月15.51%、2月20.89%继续恶化，且高于近5月均值约19.6%，属实质异动。同分母三拆：延迟单贡献878单，占差评53.9%，较1月278单增216%；延迟率18.58%（1328/7148），较1月5.60%飙升；准时单差评594单、未送达158单均未恶化，故第一主因为物流履约延迟率恶化。州级看RJ延迟298/887=33.6%、BA 30.0%、MG 20.1%，远高于SP 9.3%，受损GMV集中于RJ 4.59万、MG 3.52万。建议优先排查RJ、BA、MG三州承运商与干线时效，按延迟单占比锁定爆仓或运力缺口。"
+      },
+      "metricpulse": {
+        "pred_is_anomaly": true,
+        "pred_cause_code": "LOGISTICS_DELAY_SPIKE",
+        "pred_simpson": false,
+        "cause_hit": true,
+        "anomaly_hit": true,
+        "trap_pass": null,
+        "grounding_score_pct": 100.0,
+        "ungrounded_claims": 0,
+        "entity_swap_warnings": 0,
+        "latency_sec": 3.92,
+        "memo": "①定性结论：2018-03差评率22.80%（环比+1.91pp，z=2.16，ANOMALY_HIGH），体验分跌至谷底；核心基准为延迟率18.96%（环比+4.84pp，z=1.83，NORMAL）。②确定性拆解：同分母三拆显示总差评率+1.91pp中，延迟单差评贡献+2.38pp（贡献占比124.38%），准时单差评贡献-0.68pp（-35.74%），未妥投单差评贡献+0.22pp（11.36%），第一主因为延迟单差评贡献飙升。③业务动作：优先治理RJ（差评率38.11%、延迟率34.49%）与BA（差评率32.39%、延迟率31.49%）等延迟高发州，对延迟单实施主动催货与赔付安抚；同步排查“未收到货/在途催货/丢件”标签（495单、bad_gmv 7.23万）的履约链路。",
+        "grounding_detail": {
+          "total_claims": 19,
+          "verified_claims": 19,
+          "ungrounded_claims": 0,
+          "entity_swap_warnings": 0,
+          "grounding_score_pct": 100.0,
+          "claims": [
+            {
+              "raw": "22.80%",
+              "value": 22.8,
+              "unit": "%",
+              "status": "VERIFIED",
+              "matched_path": "headline.bad_rate_pct",
+              "context": "定性结论： 差评率22.80%（环比+1.91pp，z=2.1",
+              "note": "命中确定性账本 (headline.bad_rate_pct)"
+            },
+            {
+              "raw": "+1.91pp",
+              "value": 1.91,
+              "unit": "pp",
+              "status": "VERIFIED",
+              "matched_path": "headline.bad_rate_delta_pp",
+              "context": "定性结论： 差评率22.80%（环比+1.91pp，z=2.16，ANOMALY_",
+              "note": "命中确定性账本 (headline.bad_rate_delta_pp)"
+            },
+            {
+              "raw": "2.16",
+              "value": 2.16,
+              "unit": "",
+              "status": "VERIFIED",
+              "matched_path": "anomalies.bad_rate_pct.delta",
+              "context": "差评率22.80%（环比+1.91pp，z=2.16，ANOMALY_HIGH），体",
+              "note": "命中确定性账本 (anomalies.bad_rate_pct.delta)"
+            },
+            {
+              "raw": "18.96%",
+              "value": 18.96,
+              "unit": "%",
+              "status": "VERIFIED",
+              "matched_path": "headline.delay_rate_pct",
+              "context": "HIGH），体验分跌至谷底；核心基准为延迟率18.96%（环比+4.84pp，z=1.8",
+              "note": "命中确定性账本 (headline.delay_rate_pct)"
+            },
+            {
+              "raw": "+4.84pp",
+              "value": 4.84,
+              "unit": "pp",
+              "status": "VERIFIED",
+              "matched_path": "anomalies.delay_rate_pct.delta",
+              "context": "跌至谷底；核心基准为延迟率18.96%（环比+4.84pp，z=1.83，NORMAL）。",
+              "note": "命中确定性账本 (anomalies.delay_rate_pct.delta)"
+            },
+            {
+              "raw": "1.83",
+              "value": 1.83,
+              "unit": "",
+              "status": "VERIFIED",
+              "matched_path": "headline.bad_rate_delta_pp",
+              "context": "延迟率18.96%（环比+4.84pp，z=1.83，NORMAL）。 确定性拆解：",
+              "note": "命中确定性账本 (headline.bad_rate_delta_pp)"
+            },
+            {
+              "raw": "+1.91pp",
+              "value": 1.91,
+              "unit": "pp",
+              "status": "VERIFIED",
+              "matched_path": "headline.bad_rate_delta_pp",
+              "context": "AL）。 确定性拆解：同分母三拆显示总差评率+1.91pp中，延迟单差评贡献+2.38pp",
+              "note": "命中确定性账本 (headline.bad_rate_delta_pp)"
+            },
+            {
+              "raw": "+2.38pp",
+              "value": 2.38,
+              "unit": "pp",
+              "status": "VERIFIED",
+              "matched_path": "three_way_bad_decomp.components[0].raw_delta",
+              "context": "显示总差评率+1.91pp中，延迟单差评贡献+2.38pp（贡献占比124.38%），准时",
+              "note": "命中确定性账本 (three_way_bad_decomp.components[0].raw_delta)"
+            },
+            {
+              "raw": "124.38%",
+              "value": 124.38,
+              "unit": "%",
+              "status": "VERIFIED",
+              "matched_path": "three_way_bad_decomp.components[0].share_of_delta_pct",
+              "context": "p中，延迟单差评贡献+2.38pp（贡献占比124.38%），准时单差评贡献-0.68pp",
+              "note": "命中确定性账本 (three_way_bad_decomp.components[0].share_of_delta_pct)"
+            },
+            {
+              "raw": "-0.68pp",
+              "value": -0.68,
+              "unit": "pp",
+              "status": "VERIFIED",
+              "matched_path": "three_way_bad_decomp.components[1].raw_delta",
+              "context": "p（贡献占比124.38%），准时单差评贡献-0.68pp（-35.74%），未妥投单差评",
+              "note": "命中确定性账本 (three_way_bad_decomp.components[1].raw_delta)"
+            },
+            {
+              "raw": "-35.74%",
+              "value": -35.74,
+              "unit": "%",
+              "status": "VERIFIED",
+              "matched_path": "three_way_bad_decomp.components[1].share_of_delta_pct",
+              "context": "4.38%），准时单差评贡献-0.68pp（-35.74%），未妥投单差评贡献+0.22p",
+              "note": "命中确定性账本 (three_way_bad_decomp.components[1].share_of_delta_pct)"
+            },
+            {
+              "raw": "+0.22pp",
+              "value": 0.22,
+              "unit": "pp",
+              "status": "VERIFIED",
+              "matched_path": "three_way_bad_decomp.components[2].raw_delta",
+              "context": "68pp（-35.74%），未妥投单差评贡献+0.22pp（11.36%），第一主因为延迟",
+              "note": "命中确定性账本 (three_way_bad_decomp.components[2].raw_delta)"
+            },
+            {
+              "raw": "11.36%",
+              "value": 11.36,
+              "unit": "%",
+              "status": "VERIFIED",
+              "matched_path": "three_way_bad_decomp.components[2].share_of_delta_pct",
+              "context": ".74%），未妥投单差评贡献+0.22pp（11.36%），第一主因为延迟单差评贡献飙升",
+              "note": "命中确定性账本 (three_way_bad_decomp.components[2].share_of_delta_pct)"
+            },
+            {
+              "raw": "38.11%",
+              "value": 38.11,
+              "unit": "%",
+              "status": "VERIFIED",
+              "matched_path": "top_states[1].bad_rate_pct",
+              "context": "评贡献飙升。 业务动作：优先治理RJ（差评率38.11%、延迟率34.49%）与BA（差",
+              "note": "命中确定性账本 (top_states[1].bad_rate_pct)"
+            },
+            {
+              "raw": "34.49%",
+              "value": 34.49,
+              "unit": "%",
+              "status": "VERIFIED",
+              "matched_path": "anomalies.delay_rate_pct.rel_delta_pct",
+              "context": "作：优先治理RJ（差评率38.11%、延迟率34.49%）与BA（差评率32.39%、延",
+              "note": "命中确定性账本 (anomalies.delay_rate_pct.rel_delta_pct)"
+            },
+            {
+              "raw": "32.39%",
+              "value": 32.39,
+              "unit": "%",
+              "status": "VERIFIED",
+              "matched_path": "top_states[3].bad_rate_pct",
+              "context": ".11%、延迟率34.49%）与BA（差评率32.39%、延迟率31.49%）等延迟高发",
+              "note": "命中确定性账本 (top_states[3].bad_rate_pct)"
+            },
+            {
+              "raw": "31.49%",
+              "value": 31.49,
+              "unit": "%",
+              "status": "VERIFIED",
+              "matched_path": "top_states[3].delay_rate_pct",
+              "context": ".49%）与BA（差评率32.39%、延迟率31.49%）等延迟高发州，对延迟单实施主动",
+              "note": "命中确定性账本 (top_states[3].delay_rate_pct)"
+            },
+            {
+              "raw": "495单",
+              "value": 495.0,
+              "unit": "单",
+              "status": "VERIFIED",
+              "matched_path": "ai_tags[0].bad_orders",
+              "context": "；同步排查“未收到货/在途催货/丢件”标签（495单、bad_gmv 7.23万）的",
+              "note": "命中确定性账本 (ai_tags[0].bad_orders)"
+            },
+            {
+              "raw": "7.23万",
+              "value": 7.23,
+              "unit": "万",
+              "status": "VERIFIED",
+              "matched_path": "top_states[0].bad_gmv_wan",
+              "context": "催货/丢件”标签（495单、bad_gmv 7.23万）的履约链路。",
+              "note": "命中确定性账本 (top_states[0].bad_gmv_wan)"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "E14",
+      "dataset": "olist_real",
+      "period": "2018-08",
+      "focus_metric": "bad_rate_pct",
+      "category_tag": "trap_olist_reversal",
+      "is_trap": true,
+      "question": "Olist 真实库 2018-08 物流延迟率反弹至 6.19%，请判断当月差评率是否爆发体验滑坡异动，并结合延迟超期天数解释原因。",
+      "expected": {
+        "is_anomaly": false,
+        "cause_code": "NORMAL_FLUCTUATION",
+        "simpson": false
+      },
+      "direct_llm": {
+        "pred_is_anomaly": false,
+        "pred_cause_code": "REBOUND_OR_COOLDOWN_NORMAL",
+        "pred_simpson": false,
+        "cause_hit": false,
+        "anomaly_hit": true,
+        "trap_pass": false,
+        "grounding_score_pct": 87.5,
+        "ungrounded_claims": 2,
+        "entity_swap_warnings": 0,
+        "latency_sec": 3.03,
+        "memo": "2018-08差评率709/6485=10.93%，较7月11.11%略降，未爆发体验滑坡；延迟率6.19%虽较7月3.38%反弹，但低于4月4.50%、5月6.56%，属6月低点后的常态回归。延迟单均超期天数由7月8.42天降至8月4.42天，延迟单差评率164/393=41.7%，低于7月48.1%，说明延迟单体验未恶化。SP州延迟285单、差评375单，是主要拖累，但整体未触发实质异动。建议重点排查SP州延迟订单的履约链路与承运商时效。"
+      },
+      "metricpulse": {
+        "pred_is_anomaly": false,
+        "pred_cause_code": "REBOUND_OR_COOLDOWN_NORMAL",
+        "pred_simpson": false,
+        "cause_hit": false,
+        "anomaly_hit": true,
+        "trap_pass": false,
+        "grounding_score_pct": 100.0,
+        "ungrounded_claims": 0,
+        "entity_swap_warnings": 0,
+        "latency_sec": 2.28,
+        "memo": "①定性：2018-08差评率10.93%（环比-0.18pp，z=-0.69）与延迟率6.19%（环比+2.81pp，z=0.95）均未触发异动，属大促后常态回归波动，非体验滑坡。②拆解：延迟单差评贡献由1.60pp升至2.53pp（+0.93pp），但准时单差评贡献由7.88pp降至6.78pp（-1.09pp），完全对冲；且延迟单平均超期天数由8.42天降至4.42天，单均伤害减半。③动作：聚焦SP州（延迟率9.01%、差评率11.58%）做履约时效专项；对“未收到货/在途催货”154单（bad_gmv 2.57万）建立主动预警与催件SOP。",
+        "grounding_detail": {
+          "total_claims": 18,
+          "verified_claims": 18,
+          "ungrounded_claims": 0,
+          "entity_swap_warnings": 0,
+          "grounding_score_pct": 100.0,
+          "claims": [
+            {
+              "raw": "10.93%",
+              "value": 10.93,
+              "unit": "%",
+              "status": "VERIFIED",
+              "matched_path": "headline.bad_rate_pct",
+              "context": "定性： 差评率10.93%（环比-0.18pp，z=-0.",
+              "note": "命中确定性账本 (headline.bad_rate_pct)"
+            },
+            {
+              "raw": "-0.18pp",
+              "value": -0.18,
+              "unit": "pp",
+              "status": "VERIFIED",
+              "matched_path": "headline.bad_rate_delta_pp",
+              "context": "定性： 差评率10.93%（环比-0.18pp，z=-0.69）与延迟率6.1",
+              "note": "命中确定性账本 (headline.bad_rate_delta_pp)"
+            },
+            {
+              "raw": "-0.69",
+              "value": -0.69,
+              "unit": "",
+              "status": "VERIFIED",
+              "matched_path": "anomalies.bad_rate_pct.z_score",
+              "context": "差评率10.93%（环比-0.18pp，z=-0.69）与延迟率6.19%（环比+2.",
+              "note": "命中确定性账本 (anomalies.bad_rate_pct.z_score)"
+            },
+            {
+              "raw": "6.19%",
+              "value": 6.19,
+              "unit": "%",
+              "status": "VERIFIED",
+              "matched_path": "headline.delay_rate_pct",
+              "context": "环比-0.18pp，z=-0.69）与延迟率6.19%（环比+2.81pp，z=0.9",
+              "note": "命中确定性账本 (headline.delay_rate_pct)"
+            },
+            {
+              "raw": "+2.81pp",
+              "value": 2.81,
+              "unit": "pp",
+              "status": "VERIFIED",
+              "matched_path": "anomalies.delay_rate_pct.delta",
+              "context": "p，z=-0.69）与延迟率6.19%（环比+2.81pp，z=0.95）均未触发异动，属",
+              "note": "命中确定性账本 (anomalies.delay_rate_pct.delta)"
+            },
+            {
+              "raw": "0.95",
+              "value": 0.95,
+              "unit": "",
+              "status": "VERIFIED",
+              "matched_path": "anomalies.delay_rate_pct.z_score",
+              "context": "与延迟率6.19%（环比+2.81pp，z=0.95）均未触发异动，属大促后常态回归",
+              "note": "命中确定性账本 (anomalies.delay_rate_pct.z_score)"
+            },
+            {
+              "raw": "1.60pp",
+              "value": 1.6,
+              "unit": "pp",
+              "status": "VERIFIED",
+              "matched_path": "anomalies.bad_rate_pct.rel_delta_pct",
+              "context": "归波动，非体验滑坡。 拆解：延迟单差评贡献由1.60pp升至2.53pp（+0.93pp",
+              "note": "命中确定性账本 (anomalies.bad_rate_pct.rel_delta_pct)"
+            },
+            {
+              "raw": "2.53pp",
+              "value": 2.53,
+              "unit": "pp",
+              "status": "VERIFIED",
+              "matched_path": "three_way_bad_decomp.components[0].curr",
+              "context": "坡。 拆解：延迟单差评贡献由1.60pp升至2.53pp（+0.93pp），但准时单差评",
+              "note": "命中确定性账本 (three_way_bad_decomp.components[0].curr)"
+            },
+            {
+              "raw": "+0.93pp",
+              "value": 0.93,
+              "unit": "pp",
+              "status": "VERIFIED",
+              "matched_path": "anomalies.delay_rate_pct.z_score",
+              "context": "迟单差评贡献由1.60pp升至2.53pp（+0.93pp），但准时单差评贡献由7.88p",
+              "note": "命中确定性账本 (anomalies.delay_rate_pct.z_score)"
+            },
+            {
+              "raw": "7.88pp",
+              "value": 7.88,
+              "unit": "pp",
+              "status": "VERIFIED",
+              "matched_path": "three_way_bad_decomp.components[1].prev",
+              "context": "3pp（+0.93pp），但准时单差评贡献由7.88pp降至6.78pp（-1.09pp",
+              "note": "命中确定性账本 (three_way_bad_decomp.components[1].prev)"
+            },
+            {
+              "raw": "6.78pp",
+              "value": 6.78,
+              "unit": "pp",
+              "status": "VERIFIED",
+              "matched_path": "three_way_bad_decomp.components[1].curr",
+              "context": "3pp），但准时单差评贡献由7.88pp降至6.78pp（-1.09pp），完全对冲；且",
+              "note": "命中确定性账本 (three_way_bad_decomp.components[1].curr)"
+            },
+            {
+              "raw": "-1.09pp",
+              "value": -1.09,
+              "unit": "pp",
+              "status": "VERIFIED",
+              "matched_path": "anomalies.delay_rate_pct.z_score",
+              "context": "时单差评贡献由7.88pp降至6.78pp（-1.09pp），完全对冲；且延迟单平均超期天",
+              "note": "命中确定性账本 (anomalies.delay_rate_pct.z_score)"
+            },
+            {
+              "raw": "8.42天",
+              "value": 8.42,
+              "unit": "天",
+              "status": "VERIFIED",
+              "matched_path": "headline.avg_delay_days_prev",
+              "context": "09pp），完全对冲；且延迟单平均超期天数由8.42天降至4.42天，单均伤害减半。",
+              "note": "命中确定性账本 (headline.avg_delay_days_prev)"
+            },
+            {
+              "raw": "4.42天",
+              "value": 4.42,
+              "unit": "天",
+              "status": "VERIFIED",
+              "matched_path": "headline.avg_score",
+              "context": "全对冲；且延迟单平均超期天数由8.42天降至4.42天，单均伤害减半。 动作：聚焦SP",
+              "note": "命中确定性账本 (headline.avg_score)"
+            },
+            {
+              "raw": "9.01%",
+              "value": 9.01,
+              "unit": "%",
+              "status": "VERIFIED",
+              "matched_path": "top_states[0].delay_rate_pct",
+              "context": "天，单均伤害减半。 动作：聚焦SP州（延迟率9.01%、差评率11.58%）做履约时效",
+              "note": "命中确定性账本 (top_states[0].delay_rate_pct)"
+            },
+            {
+              "raw": "11.58%",
+              "value": 11.58,
+              "unit": "%",
+              "status": "VERIFIED",
+              "matched_path": "anomalies.bad_rate_pct.baseline_median",
+              "context": "动作：聚焦SP州（延迟率9.01%、差评率11.58%）做履约时效专项；对“未收到货/",
+              "note": "命中确定性账本 (anomalies.bad_rate_pct.baseline_median)"
+            },
+            {
+              "raw": "154单",
+              "value": 154.0,
+              "unit": "单",
+              "status": "VERIFIED",
+              "matched_path": "ai_tags[1].bad_orders",
+              "context": "%）做履约时效专项；对“未收到货/在途催货”154单（bad_gmv 2.57万）建",
+              "note": "命中确定性账本 (ai_tags[1].bad_orders)"
+            },
+            {
+              "raw": "2.57万",
+              "value": 2.57,
+              "unit": "万",
+              "status": "VERIFIED",
+              "matched_path": "anomalies.delay_rate_pct.delta",
+              "context": "收到货/在途催货”154单（bad_gmv 2.57万）建立主动预警与催件SOP。",
+              "note": "命中确定性账本 (anomalies.delay_rate_pct.delta)"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "E15",
+      "dataset": "olist_real",
+      "period": "2017-11",
+      "focus_metric": "bad_rate_pct",
+      "category_tag": "olist_real",
+      "is_trap": false,
+      "question": "Olist 真实库 2017-11（黑五）差评率环比大涨超 5 个百分点，请判定异动状态与核心拆解主因。",
+      "expected": {
+        "is_anomaly": true,
+        "cause_code": "LOGISTICS_DELAY_SPIKE",
+        "simpson": false
+      },
+      "direct_llm": {
+        "pred_is_anomaly": true,
+        "pred_cause_code": "LOGISTICS_DELAY_SPIKE",
+        "pred_simpson": false,
+        "cause_hit": true,
+        "anomaly_hit": true,
+        "trap_pass": null,
+        "grounding_score_pct": 58.8,
+        "ungrounded_claims": 7,
+        "entity_swap_warnings": 0,
+        "latency_sec": 2.04,
+        "memo": "2017-11差评率18.8%（1404/7480），较10月13.2%上升5.5个百分点，属实质异动。主因是物流履约恶化：延迟单904单（10月187单），延迟率12.4%对4.2%，延迟单差评率63.5%（574/904），延迟单贡献差评占比40.9%，而准时单差评率仅9.4%。受损GMV Top州中RJ延迟率26.0%、差评率27.7%最突出，SP延迟率7.0%但体量大。建议优先排查RJ、SP黑五期间承运商运力与干线时效，按延迟单差评率与延迟天数定位瓶颈。"
+      },
+      "metricpulse": {
+        "pred_is_anomaly": true,
+        "pred_cause_code": "LOGISTICS_DELAY_SPIKE",
+        "pred_simpson": false,
+        "cause_hit": true,
+        "anomaly_hit": true,
+        "trap_pass": null,
+        "grounding_score_pct": 100.0,
+        "ungrounded_claims": 0,
+        "entity_swap_warnings": 0,
+        "latency_sec": 5.83,
+        "memo": "①定性结论：2017-11差评率18.77%（环比+5.53pp，z=8.84）触发ANOMALY_HIGH，核心基准为延迟率12.40%（环比+8.23pp，z=8.62）。②确定性拆解：加法分解显示延迟单差评贡献从2.11pp飙升至7.67pp，贡献增量5.56pp（占100.53%），准时单差评贡献-0.24pp，未妥投+0.22pp；延迟单平均延迟11.18天（前值9.24天）。区域上RJ延迟率25.99%、差评率27.69%最重；AI标签“未收到货/在途催货/丢件”404单、bad_gmv 5.50万居首。③动作：立即对RJ、RS、SC等延迟高发州启动履约专项，优先清理在途积压并主动触达催货订单；对bed_bath_table、furniture_decor等重灾品类设置发货时效预警，避免黑五后延迟差评继续扩散。",
+        "grounding_detail": {
+          "total_claims": 18,
+          "verified_claims": 18,
+          "ungrounded_claims": 0,
+          "entity_swap_warnings": 0,
+          "grounding_score_pct": 100.0,
+          "claims": [
+            {
+              "raw": "18.77%",
+              "value": 18.77,
+              "unit": "%",
+              "status": "VERIFIED",
+              "matched_path": "headline.bad_rate_pct",
+              "context": "定性结论： 差评率18.77%（环比+5.53pp，z=8.8",
+              "note": "命中确定性账本 (headline.bad_rate_pct)"
+            },
+            {
+              "raw": "+5.53pp",
+              "value": 5.53,
+              "unit": "pp",
+              "status": "VERIFIED",
+              "matched_path": "headline.bad_rate_delta_pp",
+              "context": "定性结论： 差评率18.77%（环比+5.53pp，z=8.84）触发ANOMAL",
+              "note": "命中确定性账本 (headline.bad_rate_delta_pp)"
+            },
+            {
+              "raw": "8.84",
+              "value": 8.84,
+              "unit": "",
+              "status": "VERIFIED",
+              "matched_path": "anomalies.bad_rate_pct.z_score",
+              "context": "差评率18.77%（环比+5.53pp，z=8.84）触发ANOMALY_HIGH，",
+              "note": "命中确定性账本 (anomalies.bad_rate_pct.z_score)"
+            },
+            {
+              "raw": "12.40%",
+              "value": 12.4,
+              "unit": "%",
+              "status": "VERIFIED",
+              "matched_path": "headline.delay_rate_pct",
+              "context": "发ANOMALY_HIGH，核心基准为延迟率12.40%（环比+8.23pp，z=8.6",
+              "note": "命中确定性账本 (headline.delay_rate_pct)"
+            },
+            {
+              "raw": "+8.23pp",
+              "value": 8.23,
+              "unit": "pp",
+              "status": "VERIFIED",
+              "matched_path": "anomalies.delay_rate_pct.delta",
+              "context": "HIGH，核心基准为延迟率12.40%（环比+8.23pp，z=8.62）。 确定性拆解：",
+              "note": "命中确定性账本 (anomalies.delay_rate_pct.delta)"
+            },
+            {
+              "raw": "8.62",
+              "value": 8.62,
+              "unit": "",
+              "status": "VERIFIED",
+              "matched_path": "anomalies.bad_rate_pct.z_score",
+              "context": "延迟率12.40%（环比+8.23pp，z=8.62）。 确定性拆解：加法分解显示延",
+              "note": "命中确定性账本 (anomalies.bad_rate_pct.z_score)"
+            },
+            {
+              "raw": "2.11pp",
+              "value": 2.11,
+              "unit": "pp",
+              "status": "VERIFIED",
+              "matched_path": "three_way_bad_decomp.components[0].prev",
+              "context": "。 确定性拆解：加法分解显示延迟单差评贡献从2.11pp飙升至7.67pp，贡献增量5.",
+              "note": "命中确定性账本 (three_way_bad_decomp.components[0].prev)"
+            },
+            {
+              "raw": "7.67pp",
+              "value": 7.67,
+              "unit": "pp",
+              "status": "VERIFIED",
+              "matched_path": "three_way_bad_decomp.components[0].curr",
+              "context": "法分解显示延迟单差评贡献从2.11pp飙升至7.67pp，贡献增量5.56pp（占100",
+              "note": "命中确定性账本 (three_way_bad_decomp.components[0].curr)"
+            },
+            {
+              "raw": "5.56pp",
+              "value": 5.56,
+              "unit": "pp",
+              "status": "VERIFIED",
+              "matched_path": "headline.bad_rate_delta_pp",
+              "context": "献从2.11pp飙升至7.67pp，贡献增量5.56pp（占100.53%），准时单差评",
+              "note": "命中确定性账本 (headline.bad_rate_delta_pp)"
+            },
+            {
+              "raw": "100.53%",
+              "value": 100.53,
+              "unit": "%",
+              "status": "VERIFIED",
+              "matched_path": "headline.product_gmv_wan",
+              "context": "飙升至7.67pp，贡献增量5.56pp（占100.53%），准时单差评贡献-0.24pp",
+              "note": "命中确定性账本 (headline.product_gmv_wan)"
+            },
+            {
+              "raw": "-0.24pp",
+              "value": -0.24,
+              "unit": "pp",
+              "status": "VERIFIED",
+              "matched_path": "three_way_bad_decomp.components[1].raw_delta",
+              "context": "56pp（占100.53%），准时单差评贡献-0.24pp，未妥投+0.22pp；延迟单平",
+              "note": "命中确定性账本 (three_way_bad_decomp.components[1].raw_delta)"
+            },
+            {
+              "raw": "+0.22pp",
+              "value": 0.22,
+              "unit": "pp",
+              "status": "VERIFIED",
+              "matched_path": "three_way_bad_decomp.components[1].raw_delta",
+              "context": "3%），准时单差评贡献-0.24pp，未妥投+0.22pp；延迟单平均延迟11.18天（前",
+              "note": "命中确定性账本 (three_way_bad_decomp.components[1].raw_delta)"
+            },
+            {
+              "raw": "11.18天",
+              "value": 11.18,
+              "unit": "天",
+              "status": "VERIFIED",
+              "matched_path": "headline.avg_delay_days_when_delayed",
+              "context": "4pp，未妥投+0.22pp；延迟单平均延迟11.18天（前值9.24天）。区域上RJ延",
+              "note": "命中确定性账本 (headline.avg_delay_days_when_delayed)"
+            },
+            {
+              "raw": "9.24天",
+              "value": 9.24,
+              "unit": "天",
+              "status": "VERIFIED",
+              "matched_path": "headline.avg_delay_days_prev",
+              "context": ".22pp；延迟单平均延迟11.18天（前值9.24天）。区域上RJ延迟率25.99%",
+              "note": "命中确定性账本 (headline.avg_delay_days_prev)"
+            },
+            {
+              "raw": "25.99%",
+              "value": 25.99,
+              "unit": "%",
+              "status": "VERIFIED",
+              "matched_path": "top_states[1].delay_rate_pct",
+              "context": ".18天（前值9.24天）。区域上RJ延迟率25.99%、差评率27.69%最重；AI标",
+              "note": "命中确定性账本 (top_states[1].delay_rate_pct)"
+            },
+            {
+              "raw": "27.69%",
+              "value": 27.69,
+              "unit": "%",
+              "status": "VERIFIED",
+              "matched_path": "top_states[0].bad_gmv_share_pct",
+              "context": "4天）。区域上RJ延迟率25.99%、差评率27.69%最重；AI标签“未收到货/在途催",
+              "note": "命中确定性账本 (top_states[0].bad_gmv_share_pct)"
+            },
+            {
+              "raw": "404单",
+              "value": 404.0,
+              "unit": "单",
+              "status": "VERIFIED",
+              "matched_path": "top_categories[1].ontime_reviewed_orders",
+              "context": "%最重；AI标签“未收到货/在途催货/丢件”404单、bad_gmv 5.50万居首",
+              "note": "命中确定性账本 (top_categories[1].ontime_reviewed_orders)"
+            },
+            {
+              "raw": "5.50万",
+              "value": 5.5,
+              "unit": "万",
+              "status": "VERIFIED",
+              "matched_path": "headline.bad_rate_delta_pp",
+              "context": "/在途催货/丢件”404单、bad_gmv 5.50万居首。 动作：立即对RJ、RS、",
+              "note": "命中确定性账本 (headline.bad_rate_delta_pp)"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "E16",
+      "dataset": "olist_real",
+      "period": "2018-02",
+      "focus_metric": "bad_rate_pct",
+      "category_tag": "olist_real",
+      "is_trap": false,
+      "question": "Olist 真实库 2018-02 差评率突破 20%，请判断异动状态并拆解延迟单与准时单各自的贡献变化。",
+      "expected": {
+        "is_anomaly": true,
+        "cause_code": "LOGISTICS_DELAY_SPIKE",
+        "simpson": false
+      },
+      "direct_llm": {
+        "pred_is_anomaly": true,
+        "pred_cause_code": "LOGISTICS_DELAY_SPIKE",
+        "pred_simpson": false,
+        "cause_hit": true,
+        "anomaly_hit": true,
+        "trap_pass": null,
+        "grounding_score_pct": 57.7,
+        "ungrounded_claims": 11,
+        "entity_swap_warnings": 0,
+        "latency_sec": 2.76,
+        "memo": "2018-02差评率20.9%（1394/6672），较1月15.5%上升5.4pp，为近5月最高，属实质异动。拆解：延迟单926单（占已交付14.1%，1月仅5.7%），延迟单差评率71.4%（661/926），贡献差评661单，较1月278单增383单，占差评总增量277单的138%；准时单差评率9.2%（600/6555），较1月9.7%略降，贡献基本持平。即差评飙升几乎全部由延迟单激增驱动，准时单未恶化。州级看RJ延迟299单、差评350单（38.5%），为最大拖累；SP延迟193单。建议优先排查RJ、SP两州2月物流承运商与干线时效，核对延迟天数（delay_days_sum 11647，单均12.6天）异常订单。"
+      },
+      "metricpulse": {
+        "pred_is_anomaly": true,
+        "pred_cause_code": "LOGISTICS_DELAY_SPIKE",
+        "pred_simpson": false,
+        "cause_hit": true,
+        "anomaly_hit": true,
+        "trap_pass": null,
+        "grounding_score_pct": 100.0,
+        "ungrounded_claims": 0,
+        "entity_swap_warnings": 0,
+        "latency_sec": 3.2,
+        "memo": "①定性：2018-02差评率20.89%（环比+5.38pp，z=2.11）与延迟率14.13%（+8.43pp，z=3.11）均触发ANOMALY_HIGH，属物流履约延迟恶化引发的差评异动。②拆解：延迟单差评贡献由3.86pp升至9.91pp（+6.05pp，占增幅112.36%），准时单贡献由9.48pp降至8.99pp（-0.49pp），未妥投单贡献-0.17pp；延迟单平均延迟12.58天。RJ州延迟率34.02%、差评率38.46%为最高风险区。③动作：优先排查RJ等延迟高发州履约链路，对延迟单主动预警并补偿；对“未收到货/在途催货”类差评（413单）启动物流侧专项跟进。",
+        "grounding_detail": {
+          "total_claims": 18,
+          "verified_claims": 18,
+          "ungrounded_claims": 0,
+          "entity_swap_warnings": 0,
+          "grounding_score_pct": 100.0,
+          "claims": [
+            {
+              "raw": "20.89%",
+              "value": 20.89,
+              "unit": "%",
+              "status": "VERIFIED",
+              "matched_path": "headline.bad_rate_pct",
+              "context": "定性： 差评率20.89%（环比+5.38pp，z=2.1",
+              "note": "命中确定性账本 (headline.bad_rate_pct)"
+            },
+            {
+              "raw": "+5.38pp",
+              "value": 5.38,
+              "unit": "pp",
+              "status": "VERIFIED",
+              "matched_path": "headline.bad_rate_delta_pp",
+              "context": "定性： 差评率20.89%（环比+5.38pp，z=2.11）与延迟率14.1",
+              "note": "命中确定性账本 (headline.bad_rate_delta_pp)"
+            },
+            {
+              "raw": "2.11",
+              "value": 2.11,
+              "unit": "",
+              "status": "VERIFIED",
+              "matched_path": "anomalies.bad_rate_pct.z_score",
+              "context": "差评率20.89%（环比+5.38pp，z=2.11）与延迟率14.13%（+8.4",
+              "note": "命中确定性账本 (anomalies.bad_rate_pct.z_score)"
+            },
+            {
+              "raw": "14.13%",
+              "value": 14.13,
+              "unit": "%",
+              "status": "VERIFIED",
+              "matched_path": "headline.delay_rate_pct",
+              "context": "（环比+5.38pp，z=2.11）与延迟率14.13%（+8.43pp，z=3.11）",
+              "note": "命中确定性账本 (headline.delay_rate_pct)"
+            },
+            {
+              "raw": "+8.43pp",
+              "value": 8.43,
+              "unit": "pp",
+              "status": "VERIFIED",
+              "matched_path": "anomalies.delay_rate_pct.delta",
+              "context": "8pp，z=2.11）与延迟率14.13%（+8.43pp，z=3.11）均触发ANOMA",
+              "note": "命中确定性账本 (anomalies.delay_rate_pct.delta)"
+            },
+            {
+              "raw": "3.11",
+              "value": 3.11,
+              "unit": "",
+              "status": "VERIFIED",
+              "matched_path": "anomalies.delay_rate_pct.z_score",
+              "context": "）与延迟率14.13%（+8.43pp，z=3.11）均触发ANOMALY_HIGH",
+              "note": "命中确定性账本 (anomalies.delay_rate_pct.z_score)"
+            },
+            {
+              "raw": "3.86pp",
+              "value": 3.86,
+              "unit": "pp",
+              "status": "VERIFIED",
+              "matched_path": "headline.avg_score",
+              "context": "恶化引发的差评异动。 拆解：延迟单差评贡献由3.86pp升至9.91pp（+6.05pp",
+              "note": "命中确定性账本 (headline.avg_score)"
+            },
+            {
+              "raw": "9.91pp",
+              "value": 9.91,
+              "unit": "pp",
+              "status": "VERIFIED",
+              "matched_path": "three_way_bad_decomp.components[0].curr",
+              "context": "动。 拆解：延迟单差评贡献由3.86pp升至9.91pp（+6.05pp，占增幅112.",
+              "note": "命中确定性账本 (three_way_bad_decomp.components[0].curr)"
+            },
+            {
+              "raw": "+6.05pp",
+              "value": 6.05,
+              "unit": "pp",
+              "status": "VERIFIED",
+              "matched_path": "three_way_bad_decomp.components[0].raw_delta",
+              "context": "迟单差评贡献由3.86pp升至9.91pp（+6.05pp，占增幅112.36%），准时单",
+              "note": "命中确定性账本 (three_way_bad_decomp.components[0].raw_delta)"
+            },
+            {
+              "raw": "112.36%",
+              "value": 112.36,
+              "unit": "%",
+              "status": "VERIFIED",
+              "matched_path": "three_way_bad_decomp.components[0].share_of_delta_pct",
+              "context": "pp升至9.91pp（+6.05pp，占增幅112.36%），准时单贡献由9.48pp降至",
+              "note": "命中确定性账本 (three_way_bad_decomp.components[0].share_of_delta_pct)"
+            },
+            {
+              "raw": "9.48pp",
+              "value": 9.48,
+              "unit": "pp",
+              "status": "VERIFIED",
+              "matched_path": "three_way_bad_decomp.components[1].prev",
+              "context": "5pp，占增幅112.36%），准时单贡献由9.48pp降至8.99pp（-0.49pp",
+              "note": "命中确定性账本 (three_way_bad_decomp.components[1].prev)"
+            },
+            {
+              "raw": "8.99pp",
+              "value": 8.99,
+              "unit": "pp",
+              "status": "VERIFIED",
+              "matched_path": "three_way_bad_decomp.components[1].curr",
+              "context": "12.36%），准时单贡献由9.48pp降至8.99pp（-0.49pp），未妥投单贡献",
+              "note": "命中确定性账本 (three_way_bad_decomp.components[1].curr)"
+            },
+            {
+              "raw": "-0.49pp",
+              "value": -0.49,
+              "unit": "pp",
+              "status": "VERIFIED",
+              "matched_path": "three_way_bad_decomp.components[1].raw_delta",
+              "context": "，准时单贡献由9.48pp降至8.99pp（-0.49pp），未妥投单贡献-0.17pp；",
+              "note": "命中确定性账本 (three_way_bad_decomp.components[1].raw_delta)"
+            },
+            {
+              "raw": "-0.17pp",
+              "value": -0.17,
+              "unit": "pp",
+              "status": "VERIFIED",
+              "matched_path": "three_way_bad_decomp.components[2].raw_delta",
+              "context": "8.99pp（-0.49pp），未妥投单贡献-0.17pp；延迟单平均延迟12.58天。R",
+              "note": "命中确定性账本 (three_way_bad_decomp.components[2].raw_delta)"
+            },
+            {
+              "raw": "12.58天",
+              "value": 12.58,
+              "unit": "天",
+              "status": "VERIFIED",
+              "matched_path": "headline.avg_delay_days_when_delayed",
+              "context": "，未妥投单贡献-0.17pp；延迟单平均延迟12.58天。RJ州延迟率34.02%、差评",
+              "note": "命中确定性账本 (headline.avg_delay_days_when_delayed)"
+            },
+            {
+              "raw": "34.02%",
+              "value": 34.02,
+              "unit": "%",
+              "status": "VERIFIED",
+              "matched_path": "top_states[1].delay_rate_pct",
+              "context": "p；延迟单平均延迟12.58天。RJ州延迟率34.02%、差评率38.46%为最高风险区",
+              "note": "命中确定性账本 (top_states[1].delay_rate_pct)"
+            },
+            {
+              "raw": "38.46%",
+              "value": 38.46,
+              "unit": "%",
+              "status": "VERIFIED",
+              "matched_path": "top_states[1].bad_rate_pct",
+              "context": "2.58天。RJ州延迟率34.02%、差评率38.46%为最高风险区。 动作：优先排查R",
+              "note": "命中确定性账本 (top_states[1].bad_rate_pct)"
+            },
+            {
+              "raw": "413单",
+              "value": 413.0,
+              "unit": "单",
+              "status": "VERIFIED",
+              "matched_path": "ai_tags[0].bad_orders",
+              "context": "预警并补偿；对“未收到货/在途催货”类差评（413单）启动物流侧专项跟进。",
+              "note": "命中确定性账本 (ai_tags[0].bad_orders)"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "E17",
+      "dataset": "olist_real",
+      "period": "2018-06",
+      "focus_metric": "bad_rate_pct",
+      "category_tag": "olist_real",
+      "is_trap": false,
+      "question": "Olist 真实库 2018-06 差评率回落至 10.78%，请判断是否存在负向体验异动。",
+      "expected": {
+        "is_anomaly": false,
+        "cause_code": "NORMAL_FLUCTUATION",
+        "simpson": false
+      },
+      "direct_llm": {
+        "pred_is_anomaly": false,
+        "pred_cause_code": "REBOUND_OR_COOLDOWN_NORMAL",
+        "pred_simpson": false,
+        "cause_hit": false,
+        "anomaly_hit": true,
+        "trap_pass": null,
+        "grounding_score_pct": 56.2,
+        "ungrounded_claims": 7,
+        "entity_swap_warnings": 0,
+        "latency_sec": 3.65,
+        "memo": "2018-06 差评率 10.78%（662/6141），较 5 月 11.90%、4 月 12.99% 继续回落，且低于 2-3 月 20.9%/22.8% 的异常高位，属 3 月物流延迟高峰（延迟单 1328、延迟差评 878）后的常态回归，非新发负向异动。当月延迟单仅 71 单、延迟差评 43 单，延迟天数合计 948，履约已基本恢复；差评主要来自准时单（563 单）与未送达单（56 单），属结构性常态。Top6 州中 SP 差评 293 单、RJ 87 单，与订单量占比匹配，未见单州异常放大。建议持续监控未送达差评与 SP/RJ 的准时单差评构成，确认无新增履约风险。"
+      },
+      "metricpulse": {
+        "pred_is_anomaly": false,
+        "pred_cause_code": "REBOUND_OR_COOLDOWN_NORMAL",
+        "pred_simpson": false,
+        "cause_hit": false,
+        "anomaly_hit": true,
+        "trap_pass": null,
+        "grounding_score_pct": 95.0,
+        "ungrounded_claims": 0,
+        "entity_swap_warnings": 1,
+        "latency_sec": 2.75,
+        "memo": "①定性：2018-06差评率10.78%，环比降1.12pp（-9.43%），但相对滚动基线中位数16.94%的z_score为-0.92，状态NORMAL，属前一期高延迟后的常态回归，非负向体验异动。②拆解：延迟单差评贡献由2.98pp降至0.70pp（-2.28pp，贡献203%），是回落主因；准时单差评贡献由7.59pp升至9.17pp（+1.58pp），未妥投单差评贡献降0.42pp。延迟率由6.56%降至1.16%（-82.26%），但延迟单平均延迟天数由7.1天升至13.35天。③动作：优先排查准时单差评上升（如发错货/少发漏发194单、商品破损88单），加强商家质检与发货核对；对延迟单平均延迟天数上升做履约时效复盘。",
+        "grounding_detail": {
+          "total_claims": 20,
+          "verified_claims": 19,
+          "ungrounded_claims": 0,
+          "entity_swap_warnings": 1,
+          "grounding_score_pct": 95.0,
+          "claims": [
+            {
+              "raw": "10.78%",
+              "value": 10.78,
+              "unit": "%",
+              "status": "VERIFIED",
+              "matched_path": "headline.bad_rate_pct",
+              "context": "定性： 差评率10.78%，环比降1.12pp（-9.43",
+              "note": "命中确定性账本 (headline.bad_rate_pct)"
+            },
+            {
+              "raw": "1.12pp",
+              "value": 1.12,
+              "unit": "pp",
+              "status": "VERIFIED",
+              "matched_path": "headline.bad_rate_delta_pp",
+              "context": "定性： 差评率10.78%，环比降1.12pp（-9.43%），但相对滚动基线",
+              "note": "命中确定性账本 (headline.bad_rate_delta_pp)"
+            },
+            {
+              "raw": "-9.43%",
+              "value": -9.43,
+              "unit": "%",
+              "status": "VERIFIED",
+              "matched_path": "headline.ontime_bad_internal_pct",
+              "context": "： 差评率10.78%，环比降1.12pp（-9.43%），但相对滚动基线中位数16.9",
+              "note": "命中确定性账本 (headline.ontime_bad_internal_pct)"
+            },
+            {
+              "raw": "16.94%",
+              "value": 16.94,
+              "unit": "%",
+              "status": "VERIFIED",
+              "matched_path": "anomalies.bad_rate_pct.baseline_median",
+              "context": "2pp（-9.43%），但相对滚动基线中位数16.94%的z_score为-0.92，状",
+              "note": "命中确定性账本 (anomalies.bad_rate_pct.baseline_median)"
+            },
+            {
+              "raw": "-0.92",
+              "value": -0.92,
+              "unit": "",
+              "status": "VERIFIED",
+              "matched_path": "headline.bad_rate_delta_pp",
+              "context": "滚动基线中位数16.94%的z_score为-0.92，状态NORMAL，属前一期高延",
+              "note": "命中确定性账本 (headline.bad_rate_delta_pp)"
+            },
+            {
+              "raw": "2.98pp",
+              "value": 2.98,
+              "unit": "pp",
+              "status": "VERIFIED",
+              "matched_path": "three_way_bad_decomp.components[0].prev",
+              "context": "归，非负向体验异动。 拆解：延迟单差评贡献由2.98pp降至0.70pp（-2.28pp",
+              "note": "命中确定性账本 (three_way_bad_decomp.components[0].prev)"
+            },
+            {
+              "raw": "0.70pp",
+              "value": 0.7,
+              "unit": "pp",
+              "status": "VERIFIED",
+              "matched_path": "three_way_bad_decomp.components[0].curr",
+              "context": "动。 拆解：延迟单差评贡献由2.98pp降至0.70pp（-2.28pp，贡献203%）",
+              "note": "命中确定性账本 (three_way_bad_decomp.components[0].curr)"
+            },
+            {
+              "raw": "-2.28pp",
+              "value": -2.28,
+              "unit": "pp",
+              "status": "VERIFIED",
+              "matched_path": "three_way_bad_decomp.components[0].raw_delta",
+              "context": "迟单差评贡献由2.98pp降至0.70pp（-2.28pp，贡献203%），是回落主因；准",
+              "note": "命中确定性账本 (three_way_bad_decomp.components[0].raw_delta)"
+            },
+            {
+              "raw": "203%",
+              "value": 203.0,
+              "unit": "%",
+              "status": "VERIFIED",
+              "matched_path": "three_way_bad_decomp.components[0].share_of_delta_pct",
+              "context": "8pp降至0.70pp（-2.28pp，贡献203%），是回落主因；准时单差评贡献由",
+              "note": "命中确定性账本 (three_way_bad_decomp.components[0].share_of_delta_pct)"
+            },
+            {
+              "raw": "7.59pp",
+              "value": 7.59,
+              "unit": "pp",
+              "status": "VERIFIED",
+              "matched_path": "three_way_bad_decomp.components[1].prev",
+              "context": "贡献203%），是回落主因；准时单差评贡献由7.59pp升至9.17pp（+1.58pp",
+              "note": "命中确定性账本 (three_way_bad_decomp.components[1].prev)"
+            },
+            {
+              "raw": "9.17pp",
+              "value": 9.17,
+              "unit": "pp",
+              "status": "VERIFIED",
+              "matched_path": "three_way_bad_decomp.components[1].curr",
+              "context": "是回落主因；准时单差评贡献由7.59pp升至9.17pp（+1.58pp），未妥投单差评",
+              "note": "命中确定性账本 (three_way_bad_decomp.components[1].curr)"
+            },
+            {
+              "raw": "+1.58pp",
+              "value": 1.58,
+              "unit": "pp",
+              "status": "VERIFIED",
+              "matched_path": "three_way_bad_decomp.components[1].raw_delta",
+              "context": "时单差评贡献由7.59pp升至9.17pp（+1.58pp），未妥投单差评贡献降0.42p",
+              "note": "命中确定性账本 (three_way_bad_decomp.components[1].raw_delta)"
+            },
+            {
+              "raw": "0.42pp",
+              "value": 0.42,
+              "unit": "pp",
+              "status": "VERIFIED",
+              "matched_path": "three_way_bad_decomp.components[2].raw_delta",
+              "context": "7pp（+1.58pp），未妥投单差评贡献降0.42pp。延迟率由6.56%降至1.16",
+              "note": "命中确定性账本 (three_way_bad_decomp.components[2].raw_delta)"
+            },
+            {
+              "raw": "6.56%",
+              "value": 6.56,
+              "unit": "%",
+              "status": "VERIFIED",
+              "matched_path": "headline.delay_rate_prev_pct",
+              "context": "），未妥投单差评贡献降0.42pp。延迟率由6.56%降至1.16%（-82.26%）",
+              "note": "命中确定性账本 (headline.delay_rate_prev_pct)"
+            },
+            {
+              "raw": "1.16%",
+              "value": 1.16,
+              "unit": "%",
+              "status": "VERIFIED",
+              "matched_path": "headline.bad_rate_delta_pp",
+              "context": "评贡献降0.42pp。延迟率由6.56%降至1.16%（-82.26%），但延迟单平均",
+              "note": "命中确定性账本 (headline.bad_rate_delta_pp)"
+            },
+            {
+              "raw": "-82.26%",
+              "value": -82.26,
+              "unit": "%",
+              "status": "VERIFIED",
+              "matched_path": "anomalies.delay_rate_pct.rel_delta_pct",
+              "context": "42pp。延迟率由6.56%降至1.16%（-82.26%），但延迟单平均延迟天数由7.1",
+              "note": "命中确定性账本 (anomalies.delay_rate_pct.rel_delta_pct)"
+            },
+            {
+              "raw": "7.1天",
+              "value": 7.1,
+              "unit": "天",
+              "status": "VERIFIED",
+              "matched_path": "headline.avg_delay_days_prev",
+              "context": "%（-82.26%），但延迟单平均延迟天数由7.1天升至13.35天。 动作：优先排",
+              "note": "命中确定性账本 (headline.avg_delay_days_prev)"
+            },
+            {
+              "raw": "13.35天",
+              "value": 13.35,
+              "unit": "天",
+              "status": "VERIFIED",
+              "matched_path": "headline.avg_delay_days_when_delayed",
+              "context": "26%），但延迟单平均延迟天数由7.1天升至13.35天。 动作：优先排查准时单差评上升",
+              "note": "命中确定性账本 (headline.avg_delay_days_when_delayed)"
+            },
+            {
+              "raw": "194单",
+              "value": 194.0,
+              "unit": "单",
+              "status": "VERIFIED",
+              "matched_path": "ai_tags[0].bad_orders",
+              "context": "：优先排查准时单差评上升（如发错货/少发漏发194单、商品破损88单），加强商家质检",
+              "note": "命中确定性账本 (ai_tags[0].bad_orders)"
+            },
+            {
+              "raw": "88单",
+              "value": 88.0,
+              "unit": "单",
+              "status": "ENTITY_SWAP_WARN",
+              "matched_path": "top_states[1].bad_orders",
+              "context": "评上升（如发错货/少发漏发194单、商品破损88单），加强商家质检与发货核对；对延",
+              "note": "数值存在，但归属实体疑错配：本句提及 ['发错货/少发漏发']，账本归属 ['bed_bath_table', '商品破损/质量次品']"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "E18",
+      "dataset": "domestic_sandbox",
+      "period": "2025-W05",
+      "focus_metric": "gmv",
+      "category_tag": "edge_near_zero",
+      "is_trap": true,
+      "question": "2025-W05 大盘 GMV 变动不到 0.5%，单看某品类变动占比绝对值超 100%，这是否说明该品类发生重大经营异动？",
+      "expected": {
+        "is_anomaly": false,
+        "cause_code": "NORMAL_FLUCTUATION",
+        "simpson": false
+      },
+      "direct_llm": {
+        "pred_is_anomaly": false,
+        "pred_cause_code": "NORMAL_FLUCTUATION",
+        "pred_simpson": false,
+        "cause_hit": true,
+        "anomaly_hit": true,
+        "trap_pass": true,
+        "grounding_score_pct": 94.1,
+        "ungrounded_claims": 0,
+        "entity_swap_warnings": 1,
+        "latency_sec": 4.48,
+        "memo": "2025-W05 大盘 GMV 734,712 元，环比 W04 仅 +0.41%，订单 +0.91%，净贡献利润 +0.36%，均属微幅随机波动，未触发实质异动。分品类看，组合套餐 GMV 环比 -3.83%（150,924→145,138），但占大盘比重仅由 20.6% 降至 19.8%，绝对占比变动约 0.8 个百分点，远非“超 100%”；其余品类调味酱料 +2.3%、轻食主食 +1.8%、饮品冲调 +3.0%、零食礼盒 -1.4%，均无断货或转化恶化迹象。分渠道各渠道 GMV 变动均在 ±1.5% 内，无单一渠道拖累。建议：核对“占比变动超 100%”的口径（可能误用环比变动率或分母错配），并继续按周监控组合套餐占比与转化率，暂无需专项干预。"
+      },
+      "metricpulse": {
+        "pred_is_anomaly": false,
+        "pred_cause_code": "NORMAL_FLUCTUATION",
+        "pred_simpson": false,
+        "cause_hit": true,
+        "anomaly_hit": true,
+        "trap_pass": true,
+        "grounding_score_pct": 100.0,
+        "ungrounded_claims": 0,
+        "entity_swap_warnings": 0,
+        "latency_sec": 3.78,
+        "memo": "①定性结论：2025-W05大盘GMV 734,712.08元，环比+0.41%（+2,979.16元），z_score=0.77，状态NORMAL；净贡献利润+0.36%，支付转化率15.24%（+0.11pp），ROI 6.85（-0.44%），均未触发异动。②确定性拆解：LMDI显示GMV增长主因加购支付率贡献+4,873.56元（占变动163.59%），客单价-0.5%拖累-3,669.50元（-123.17%）；品类切片中组合套餐GMV -5,785.95元（-3.83%），但轻食主食+4,545.79元、饮品冲调+3,680.56元、调味酱料+2,153.90元形成对冲，大盘整体平稳。Kitagawa拆解无辛普森悖论，各维度rate_effect与mix_effect均微小。③动作：无需启动异动响应，维持常规监控；可关注组合套餐转化率-0.42pp的边际走弱，优化套餐定价与搭配。",
+        "grounding_detail": {
+          "total_claims": 20,
+          "verified_claims": 20,
+          "ungrounded_claims": 0,
+          "entity_swap_warnings": 0,
+          "grounding_score_pct": 100.0,
+          "claims": [
+            {
+              "raw": "734,712.08元",
+              "value": 734712.08,
+              "unit": "元",
+              "status": "VERIFIED",
+              "matched_path": "headline.gmv",
+              "context": "定性结论： 大盘GMV 734,712.08元，环比+0.41%（+2,979",
+              "note": "命中确定性账本 (headline.gmv)"
+            },
+            {
+              "raw": "+0.41%",
+              "value": 0.41,
+              "unit": "%",
+              "status": "VERIFIED",
+              "matched_path": "headline.gmv_delta_wan",
+              "context": "： 大盘GMV 734,712.08元，环比+0.41%（+2,979.16元），z_s",
+              "note": "命中确定性账本 (headline.gmv_delta_wan)"
+            },
+            {
+              "raw": "+2,979.16元",
+              "value": 2979.16,
+              "unit": "元",
+              "status": "VERIFIED",
+              "matched_path": "headline.gmv_delta",
+              "context": "734,712.08元，环比+0.41%（+2,979.16元），z_score=0.77，状",
+              "note": "命中确定性账本 (headline.gmv_delta)"
+            },
+            {
+              "raw": "0.77",
+              "value": 0.77,
+              "unit": "",
+              "status": "VERIFIED",
+              "matched_path": "anomalies.gmv.z_score",
+              "context": "%（+2,979.16元），z_score=0.77，状态NORMAL；净贡献利润+",
+              "note": "命中确定性账本 (anomalies.gmv.z_score)"
+            },
+            {
+              "raw": "+0.36%",
+              "value": 0.36,
+              "unit": "%",
+              "status": "VERIFIED",
+              "matched_path": "headline.gmv_delta_wan",
+              "context": "re=0.77，状态NORMAL；净贡献利润+0.36%，支付转化率15.24%（+0.",
+              "note": "命中确定性账本 (headline.gmv_delta_wan)"
+            },
+            {
+              "raw": "15.24%",
+              "value": 15.24,
+              "unit": "%",
+              "status": "VERIFIED",
+              "matched_path": "headline.pay_cvr_pct",
+              "context": "RMAL；净贡献利润+0.36%，支付转化率15.24%（+0.11pp），ROI 6.",
+              "note": "命中确定性账本 (headline.pay_cvr_pct)"
+            },
+            {
+              "raw": "+0.11pp",
+              "value": 0.11,
+              "unit": "pp",
+              "status": "VERIFIED",
+              "matched_path": "headline.pay_cvr_delta_pp",
+              "context": "献利润+0.36%，支付转化率15.24%（+0.11pp），ROI 6.85（-0.44",
+              "note": "命中确定性账本 (headline.pay_cvr_delta_pp)"
+            },
+            {
+              "raw": "6.85",
+              "value": 6.85,
+              "unit": "",
+              "status": "VERIFIED",
+              "matched_path": "headline.roi",
+              "context": "化率15.24%（+0.11pp），ROI 6.85（-0.44%），均未触发异动。",
+              "note": "命中确定性账本 (headline.roi)"
+            },
+            {
+              "raw": "-0.44%",
+              "value": -0.44,
+              "unit": "%",
+              "status": "VERIFIED",
+              "matched_path": "headline.gmv_delta_wan",
+              "context": "24%（+0.11pp），ROI 6.85（-0.44%），均未触发异动。 确定性拆解：",
+              "note": "命中确定性账本 (headline.gmv_delta_wan)"
+            },
+            {
+              "raw": "+4,873.56元",
+              "value": 4873.56,
+              "unit": "元",
+              "status": "VERIFIED",
+              "matched_path": "lmdi_gmv.factors[3].contribution",
+              "context": "解：LMDI显示GMV增长主因加购支付率贡献+4,873.56元（占变动163.59%），客单价",
+              "note": "命中确定性账本 (lmdi_gmv.factors[3].contribution)"
+            },
+            {
+              "raw": "163.59%",
+              "value": 163.59,
+              "unit": "%",
+              "status": "VERIFIED",
+              "matched_path": "lmdi_gmv.factors[3].share_of_delta_pct",
+              "context": "因加购支付率贡献+4,873.56元（占变动163.59%），客单价-0.5%拖累-3,6",
+              "note": "命中确定性账本 (lmdi_gmv.factors[3].share_of_delta_pct)"
+            },
+            {
+              "raw": "-0.5%",
+              "value": -0.5,
+              "unit": "%",
+              "status": "VERIFIED",
+              "matched_path": "headline.gmv_wow_pct",
+              "context": "73.56元（占变动163.59%），客单价-0.5%拖累-3,669.50元（-12",
+              "note": "命中确定性账本 (headline.gmv_wow_pct)"
+            },
+            {
+              "raw": "-3,669.50元",
+              "value": -3669.5,
+              "unit": "元",
+              "status": "VERIFIED",
+              "matched_path": "lmdi_gmv.factors[4].contribution",
+              "context": "占变动163.59%），客单价-0.5%拖累-3,669.50元（-123.17%）；品类切片中",
+              "note": "命中确定性账本 (lmdi_gmv.factors[4].contribution)"
+            },
+            {
+              "raw": "-123.17%",
+              "value": -123.17,
+              "unit": "%",
+              "status": "VERIFIED",
+              "matched_path": "lmdi_gmv.factors[4].share_of_delta_pct",
+              "context": "，客单价-0.5%拖累-3,669.50元（-123.17%）；品类切片中组合套餐GMV -",
+              "note": "命中确定性账本 (lmdi_gmv.factors[4].share_of_delta_pct)"
+            },
+            {
+              "raw": "-5,785.95元",
+              "value": -5785.95,
+              "unit": "元",
+              "status": "VERIFIED",
+              "matched_path": "dimension_slices.category[0].gmv_delta",
+              "context": "123.17%）；品类切片中组合套餐GMV -5,785.95元（-3.83%），但轻食主食+4",
+              "note": "命中确定性账本 (dimension_slices.category[0].gmv_delta)"
+            },
+            {
+              "raw": "-3.83%",
+              "value": -3.83,
+              "unit": "%",
+              "status": "VERIFIED",
+              "matched_path": "dimension_slices.channel[3].gmv_prev_wan",
+              "context": "切片中组合套餐GMV -5,785.95元（-3.83%），但轻食主食+4,545.79",
+              "note": "命中确定性账本 (dimension_slices.channel[3].gmv_prev_wan)"
+            },
+            {
+              "raw": "+4,545.79元",
+              "value": 4545.79,
+              "unit": "元",
+              "status": "VERIFIED",
+              "matched_path": "dimension_slices.category[1].gmv_delta",
+              "context": ",785.95元（-3.83%），但轻食主食+4,545.79元、饮品冲调+3,680.56元、",
+              "note": "命中确定性账本 (dimension_slices.category[1].gmv_delta)"
+            },
+            {
+              "raw": "+3,680.56元",
+              "value": 3680.56,
+              "unit": "元",
+              "status": "VERIFIED",
+              "matched_path": "lmdi_gmv.factors[4].contribution",
+              "context": "），但轻食主食+4,545.79元、饮品冲调+3,680.56元、调味酱料+2,153.90元形",
+              "note": "命中确定性账本 (lmdi_gmv.factors[4].contribution)"
+            },
+            {
+              "raw": "+2,153.90元",
+              "value": 2153.9,
+              "unit": "元",
+              "status": "VERIFIED",
+              "matched_path": "dimension_slices.category[3].gmv_delta",
+              "context": "9元、饮品冲调+3,680.56元、调味酱料+2,153.90元形成对冲，大盘整体平稳。Kita",
+              "note": "命中确定性账本 (dimension_slices.category[3].gmv_delta)"
+            },
+            {
+              "raw": "-0.42pp",
+              "value": -0.42,
+              "unit": "pp",
+              "status": "VERIFIED",
+              "matched_path": "headline.gmv_delta_wan",
+              "context": "异动响应，维持常规监控；可关注组合套餐转化率-0.42pp的边际走弱，优化套餐定价与搭配。",
+              "note": "命中确定性账本 (headline.gmv_delta_wan)"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "E19",
+      "dataset": "domestic_sandbox",
+      "period": "2025-W19",
+      "focus_metric": "pay_cvr",
+      "category_tag": "normal_control",
+      "is_trap": false,
+      "question": "请诊断 2025-W19 支付转化率与渠道结构表现，确认是否需要触发预警。",
+      "expected": {
+        "is_anomaly": false,
+        "cause_code": "NORMAL_FLUCTUATION",
+        "simpson": false
+      },
+      "direct_llm": {
+        "pred_is_anomaly": false,
+        "pred_cause_code": "NORMAL_FLUCTUATION",
+        "pred_simpson": false,
+        "cause_hit": true,
+        "anomaly_hit": true,
+        "trap_pass": null,
+        "grounding_score_pct": 100.0,
+        "ungrounded_claims": 0,
+        "entity_swap_warnings": 0,
+        "latency_sec": 2.25,
+        "memo": "2025-W19大盘支付转化率约15.30%（6384/41718），较W18的15.26%微升0.04pp；GMV 77.22万、净贡献利润23.43万，环比分别-0.05%、-0.70%，均属随机微幅波动。分渠道看，天猫官旗转化率16.37%→16.37%持平，小红书4.91%→4.94%、抖音11.80%→11.88%、私域31.57%→31.70%均小幅改善，无单一渠道断崖；分品类订单结构亦稳定，无断货或补贴击穿ROI迹象。W16大促后W17-W19已回归常态基线，本期未触发实质异动，无需预警。建议持续监控抖音直播加购转化与私域复购占比，若连续两周下滑再启动渠道级排查。"
+      },
+      "metricpulse": {
+        "pred_is_anomaly": false,
+        "pred_cause_code": "NORMAL_FLUCTUATION",
+        "pred_simpson": false,
+        "cause_hit": true,
+        "anomaly_hit": true,
+        "trap_pass": null,
+        "grounding_score_pct": 100.0,
+        "ungrounded_claims": 0,
+        "entity_swap_warnings": 0,
+        "latency_sec": 2.53,
+        "memo": "①定性：2025-W19支付转化率15.30%（环比+0.04pp，z=0.07），GMV 77.22万（+0.05%），贡献净利23.43万（-0.70%），ROI 6.87（-1.41%），四项核心指标z值均在±0.45内，均判NORMAL，无需触发预警。②拆解：Kitagawa显示支付转化率总变动+0.04pp中，率效应+0.06pp、结构效应-0.02pp，无辛普森悖论；LMDI显示GMV微增主要由客单价（+0.29%，贡献+2207.74）与加购率（+0.23%，贡献+1766.98）拉动，曝光量（-0.52%，贡献-4025.95）为最大拖累；利润微降主因渠道投放消耗增加1647.03（+1.49%），其中抖音直播投放增1644.5、新客投放增1142.66。③动作：维持当前投放节奏，关注抖音直播与新客ROI（分别4.18、3.99）的边际效率，避免投放继续扩张侵蚀利润。",
+        "grounding_detail": {
+          "total_claims": 25,
+          "verified_claims": 25,
+          "ungrounded_claims": 0,
+          "entity_swap_warnings": 0,
+          "grounding_score_pct": 100.0,
+          "claims": [
+            {
+              "raw": "15.30%",
+              "value": 15.3,
+              "unit": "%",
+              "status": "VERIFIED",
+              "matched_path": "headline.pay_cvr_pct",
+              "context": "定性： 支付转化率15.30%（环比+0.04pp，z=0.0",
+              "note": "命中确定性账本 (headline.pay_cvr_pct)"
+            },
+            {
+              "raw": "+0.04pp",
+              "value": 0.04,
+              "unit": "pp",
+              "status": "VERIFIED",
+              "matched_path": "headline.gmv_wow_pct",
+              "context": "定性： 支付转化率15.30%（环比+0.04pp，z=0.07），GMV 77.",
+              "note": "命中确定性账本 (headline.gmv_wow_pct)"
+            },
+            {
+              "raw": "0.07",
+              "value": 0.07,
+              "unit": "",
+              "status": "VERIFIED",
+              "matched_path": "headline.gmv_wow_pct",
+              "context": "转化率15.30%（环比+0.04pp，z=0.07），GMV 77.22万（+0.",
+              "note": "命中确定性账本 (headline.gmv_wow_pct)"
+            },
+            {
+              "raw": "77.22万",
+              "value": 77.22,
+              "unit": "万",
+              "status": "VERIFIED",
+              "matched_path": "headline.gmv",
+              "context": "环比+0.04pp，z=0.07），GMV 77.22万（+0.05%），贡献净利23.",
+              "note": "命中确定性账本 (headline.gmv)"
+            },
+            {
+              "raw": "+0.05%",
+              "value": 0.05,
+              "unit": "%",
+              "status": "VERIFIED",
+              "matched_path": "headline.gmv_wow_pct",
+              "context": "pp，z=0.07），GMV 77.22万（+0.05%），贡献净利23.43万（-0.",
+              "note": "命中确定性账本 (headline.gmv_wow_pct)"
+            },
+            {
+              "raw": "23.43万",
+              "value": 23.43,
+              "unit": "万",
+              "status": "VERIFIED",
+              "matched_path": "headline.net_contrib_profit",
+              "context": "MV 77.22万（+0.05%），贡献净利23.43万（-0.70%），ROI 6.8",
+              "note": "全局基准指标核验通过"
+            },
+            {
+              "raw": "-0.70%",
+              "value": -0.7,
+              "unit": "%",
+              "status": "VERIFIED",
+              "matched_path": "headline.profit_wow_pct",
+              "context": "2万（+0.05%），贡献净利23.43万（-0.70%），ROI 6.87（-1.41",
+              "note": "命中确定性账本 (headline.profit_wow_pct)"
+            },
+            {
+              "raw": "6.87",
+              "value": 6.87,
+              "unit": "",
+              "status": "VERIFIED",
+              "matched_path": "headline.roi",
+              "context": "献净利23.43万（-0.70%），ROI 6.87（-1.41%），四项核心指标z",
+              "note": "命中确定性账本 (headline.roi)"
+            },
+            {
+              "raw": "-1.41%",
+              "value": -1.41,
+              "unit": "%",
+              "status": "VERIFIED",
+              "matched_path": "anomalies.roi.rel_delta_pct",
+              "context": ".43万（-0.70%），ROI 6.87（-1.41%），四项核心指标z值均在±0.4",
+              "note": "命中确定性账本 (anomalies.roi.rel_delta_pct)"
+            },
+            {
+              "raw": "0.45",
+              "value": 0.45,
+              "unit": "",
+              "status": "VERIFIED",
+              "matched_path": "headline.profit_wow_pct",
+              "context": "87（-1.41%），四项核心指标z值均在±0.45内，均判NORMAL，无需触发预",
+              "note": "命中确定性账本 (headline.profit_wow_pct)"
+            },
+            {
+              "raw": "+0.04pp",
+              "value": 0.04,
+              "unit": "pp",
+              "status": "VERIFIED",
+              "matched_path": "headline.gmv_wow_pct",
+              "context": "拆解：Kitagawa显示支付转化率总变动+0.04pp中，率效应+0.06pp、结构效",
+              "note": "命中确定性账本 (headline.gmv_wow_pct)"
+            },
+            {
+              "raw": "+0.06pp",
+              "value": 0.06,
+              "unit": "pp",
+              "status": "VERIFIED",
+              "matched_path": "headline.gmv_wow_pct",
+              "context": "显示支付转化率总变动+0.04pp中，率效应+0.06pp、结构效应-0.02pp，无辛普",
+              "note": "命中确定性账本 (headline.gmv_wow_pct)"
+            },
+            {
+              "raw": "-0.02pp",
+              "value": -0.02,
+              "unit": "pp",
+              "status": "VERIFIED",
+              "matched_path": "headline.gmv_wow_pct",
+              "context": ".04pp中，率效应+0.06pp、结构效应-0.02pp，无辛普森悖论；LMDI显示GM",
+              "note": "命中确定性账本 (headline.gmv_wow_pct)"
+            },
+            {
+              "raw": "+0.29%",
+              "value": 0.29,
+              "unit": "%",
+              "status": "VERIFIED",
+              "matched_path": "headline.profit_delta_wan",
+              "context": "森悖论；LMDI显示GMV微增主要由客单价（+0.29%，贡献+2207.74）与加购率",
+              "note": "命中确定性账本 (headline.profit_delta_wan)"
+            },
+            {
+              "raw": "+2207.74",
+              "value": 2207.74,
+              "unit": "",
+              "status": "VERIFIED",
+              "matched_path": "lmdi_gmv.factors[4].contribution",
+              "context": "示GMV微增主要由客单价（+0.29%，贡献+2207.74）与加购率（+0.23%，贡献+",
+              "note": "命中确定性账本 (lmdi_gmv.factors[4].contribution)"
+            },
+            {
+              "raw": "+0.23%",
+              "value": 0.23,
+              "unit": "%",
+              "status": "VERIFIED",
+              "matched_path": "headline.profit_delta_wan",
+              "context": "0.29%，贡献+2207.74）与加购率（+0.23%，贡献+1766.98）拉动，曝",
+              "note": "命中确定性账本 (headline.profit_delta_wan)"
+            },
+            {
+              "raw": "+1766.98",
+              "value": 1766.98,
+              "unit": "",
+              "status": "VERIFIED",
+              "matched_path": "lmdi_gmv.factors[2].contribution",
+              "context": "2207.74）与加购率（+0.23%，贡献+1766.98）拉动，曝光量（-0.52%，贡",
+              "note": "命中确定性账本 (lmdi_gmv.factors[2].contribution)"
+            },
+            {
+              "raw": "-0.52%",
+              "value": -0.52,
+              "unit": "%",
+              "status": "VERIFIED",
+              "matched_path": "anomalies.gmv.z_score",
+              "context": "23%，贡献+1766.98）拉动，曝光量（-0.52%，贡献-4025.95）为最大拖",
+              "note": "命中确定性账本 (anomalies.gmv.z_score)"
+            },
+            {
+              "raw": "-4025.95",
+              "value": -4025.95,
+              "unit": "",
+              "status": "VERIFIED",
+              "matched_path": "lmdi_gmv.factors[0].contribution",
+              "context": "66.98）拉动，曝光量（-0.52%，贡献-4025.95）为最大拖累；利润微降主因渠道投",
+              "note": "命中确定性账本 (lmdi_gmv.factors[0].contribution)"
+            },
+            {
+              "raw": "1647.03",
+              "value": 1647.03,
+              "unit": "",
+              "status": "VERIFIED",
+              "matched_path": "headline.profit_delta",
+              "context": "5）为最大拖累；利润微降主因渠道投放消耗增加1647.03（+1.49%），其中抖音直播投",
+              "note": "命中确定性账本 (headline.profit_delta)"
+            },
+            {
+              "raw": "+1.49%",
+              "value": 1.49,
+              "unit": "%",
+              "status": "VERIFIED",
+              "matched_path": "anomalies.roi.rel_delta_pct",
+              "context": "利润微降主因渠道投放消耗增加1647.03（+1.49%），其中抖音直播投放增1644.",
+              "note": "命中确定性账本 (anomalies.roi.rel_delta_pct)"
+            },
+            {
+              "raw": "1644.5",
+              "value": 1644.5,
+              "unit": "",
+              "status": "VERIFIED",
+              "matched_path": "headline.profit_delta",
+              "context": "7.03（+1.49%），其中抖音直播投放增1644.5、新客投放增1142.66。 动",
+              "note": "命中确定性账本 (headline.profit_delta)"
+            },
+            {
+              "raw": "1142.66",
+              "value": 1142.66,
+              "unit": "",
+              "status": "VERIFIED",
+              "matched_path": "dimension_slices.user_tier[1].ad_spend_delta",
+              "context": "，其中抖音直播投放增1644.5、新客投放增1142.66。 动作：维持当前投放节奏，关注",
+              "note": "命中确定性账本 (dimension_slices.user_tier[1].ad_spend_delta)"
+            },
+            {
+              "raw": "4.18",
+              "value": 4.18,
+              "unit": "",
+              "status": "VERIFIED",
+              "matched_path": "additive_profit.components[3].share_of_delta_pct",
+              "context": "当前投放节奏，关注抖音直播与新客ROI（分别4.18、3.99）的边际效率，避免投放",
+              "note": "命中确定性账本 (additive_profit.components[3].share_of_delta_pct)"
+            },
+            {
+              "raw": "3.99",
+              "value": 3.99,
+              "unit": "",
+              "status": "VERIFIED",
+              "matched_path": "headline.discount_wan",
+              "context": "奏，关注抖音直播与新客ROI（分别4.18、3.99）的边际效率，避免投放继续扩张侵",
+              "note": "命中确定性账本 (headline.discount_wan)"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "E20",
+      "dataset": "domestic_sandbox",
+      "period": "2025-W26",
+      "focus_metric": "net_contrib_profit",
+      "category_tag": "normal_control",
+      "is_trap": false,
+      "question": "请评估 2025-W26 期末收官周的 GMV 与贡献净利表现，判断是常态微涨还是异动告警。",
+      "expected": {
+        "is_anomaly": false,
+        "cause_code": "NORMAL_FLUCTUATION",
+        "simpson": false
+      },
+      "direct_llm": {
+        "pred_is_anomaly": false,
+        "pred_cause_code": "NORMAL_FLUCTUATION",
+        "pred_simpson": false,
+        "cause_hit": true,
+        "anomaly_hit": true,
+        "trap_pass": null,
+        "grounding_score_pct": 88.2,
+        "ungrounded_claims": 1,
+        "entity_swap_warnings": 1,
+        "latency_sec": 2.74,
+        "memo": "2025-W26 大盘 GMV 801,280 元，环比 W25 的 779,761 元增长 2.76%；贡献净利 243,990 元，环比增长 2.64%，量价与利润同步小幅改善。对比 W22-W24 常态基线（GMV 约 75-78 万、净利约 23-24 万），W26 处于正常区间上沿，未触发实质异动。分渠道看，私域复购 GMV 增 3.0%、净利增 2.9%，天猫官旗增 2.7%，抖音直播增 2.2%，小红书增 3.4%，各渠道转化率与利润率均无恶化；分品类中组合套餐 GMV 增 4.2% 为主要增量，其余品类增幅 0.1%-2.9%，无单一品类断货或渠道转化断崖。建议：维持常规监控，重点跟踪组合套餐与私域复购的增量可持续性，无需启动异动排查。"
+      },
+      "metricpulse": {
+        "pred_is_anomaly": false,
+        "pred_cause_code": "NORMAL_FLUCTUATION",
+        "pred_simpson": false,
+        "cause_hit": true,
+        "anomaly_hit": true,
+        "trap_pass": null,
+        "grounding_score_pct": 100.0,
+        "ungrounded_claims": 0,
+        "entity_swap_warnings": 0,
+        "latency_sec": 2.07,
+        "memo": "①定性：2025-W26 为常态微涨，非异动。GMV 801,279.95 元（环比+2.76%），贡献净利 243,989.50 元（环比+2.64%），支付转化率 15.33%（+0.09pp），ROI 6.91（-0.27%）；四项指标 z 值均低于 1.1，状态均为 NORMAL。②拆解：LMDI 显示 GMV 增量 21,518.86 元中曝光量贡献 15,110.38 元（占 70.22%），CTR 微拖累 -1,620.14 元；加法利润拆解中 GMV 正向贡献 21,518.86 元，被 COGS（-9,949.45 元）、投放消耗（-3,422.86 元）等成本项部分抵消，净增 6,267.07 元。Kitagawa 显示渠道/品类/客层均无辛普森悖论，转化率提升以 rate effect 为主（渠道 0.08pp）。③动作：维持当前投放节奏，关注曝光驱动增长的边际 ROI；对抖音直播（ROI 4.17）与小红书种草（ROI 3.27）做小额效率优化，无需启动异动预案。",
+        "grounding_detail": {
+          "total_claims": 20,
+          "verified_claims": 20,
+          "ungrounded_claims": 0,
+          "entity_swap_warnings": 0,
+          "grounding_score_pct": 100.0,
+          "claims": [
+            {
+              "raw": "801,279.95元",
+              "value": 801279.95,
+              "unit": "元",
+              "status": "VERIFIED",
+              "matched_path": "headline.gmv",
+              "context": "定性：  为常态微涨，非异动。GMV 801,279.95 元（环比+2.76%），贡献净利",
+              "note": "命中确定性账本 (headline.gmv)"
+            },
+            {
+              "raw": "+2.76%",
+              "value": 2.76,
+              "unit": "%",
+              "status": "VERIFIED",
+              "matched_path": "headline.gmv_wow_pct",
+              "context": "异动。GMV 801,279.95 元（环比+2.76%），贡献净利 243,989.5",
+              "note": "命中确定性账本 (headline.gmv_wow_pct)"
+            },
+            {
+              "raw": "243,989.50元",
+              "value": 243989.5,
+              "unit": "元",
+              "status": "VERIFIED",
+              "matched_path": "headline.net_contrib_profit",
+              "context": "9.95 元（环比+2.76%），贡献净利 243,989.50 元（环比+2.64%），支付转化率",
+              "note": "命中确定性账本 (headline.net_contrib_profit)"
+            },
+            {
+              "raw": "+2.64%",
+              "value": 2.64,
+              "unit": "%",
+              "status": "VERIFIED",
+              "matched_path": "headline.gmv_wow_pct",
+              "context": "），贡献净利 243,989.50 元（环比+2.64%），支付转化率 15.33%（+",
+              "note": "命中确定性账本 (headline.gmv_wow_pct)"
+            },
+            {
+              "raw": "15.33%",
+              "value": 15.33,
+              "unit": "%",
+              "status": "VERIFIED",
+              "matched_path": "headline.pay_cvr_pct",
+              "context": ".50 元（环比+2.64%），支付转化率 15.33%（+0.09pp），ROI 6.",
+              "note": "命中确定性账本 (headline.pay_cvr_pct)"
+            },
+            {
+              "raw": "+0.09pp",
+              "value": 0.09,
+              "unit": "pp",
+              "status": "VERIFIED",
+              "matched_path": "headline.pay_cvr_delta_pp",
+              "context": "比+2.64%），支付转化率 15.33%（+0.09pp），ROI 6.91（-0.27",
+              "note": "命中确定性账本 (headline.pay_cvr_delta_pp)"
+            },
+            {
+              "raw": "6.91",
+              "value": 6.91,
+              "unit": "",
+              "status": "VERIFIED",
+              "matched_path": "headline.roi",
+              "context": "率 15.33%（+0.09pp），ROI 6.91（-0.27%）；四项指标 z",
+              "note": "命中确定性账本 (headline.roi)"
+            },
+            {
+              "raw": "-0.27%",
+              "value": -0.27,
+              "unit": "%",
+              "status": "VERIFIED",
+              "matched_path": "anomalies.roi.rel_delta_pct",
+              "context": "33%（+0.09pp），ROI 6.91（-0.27%）；四项指标 z 值均低于 1.",
+              "note": "命中确定性账本 (anomalies.roi.rel_delta_pct)"
+            },
+            {
+              "raw": "1.1",
+              "value": 1.1,
+              "unit": "",
+              "status": "VERIFIED",
+              "matched_path": "anomalies.gmv.z_score",
+              "context": "1（-0.27%）；四项指标 z 值均低于 1.1，状态均为 NORMAL。 拆解",
+              "note": "命中确定性账本 (anomalies.gmv.z_score)"
+            },
+            {
+              "raw": "21,518.86元",
+              "value": 21518.86,
+              "unit": "元",
+              "status": "VERIFIED",
+              "matched_path": "headline.gmv_delta",
+              "context": "AL。 拆解：LMDI 显示 GMV 增量 21,518.86 元中曝光量贡献 15,110.38",
+              "note": "命中确定性账本 (headline.gmv_delta)"
+            },
+            {
+              "raw": "15,110.38元",
+              "value": 15110.38,
+              "unit": "元",
+              "status": "VERIFIED",
+              "matched_path": "lmdi_gmv.factors[0].contribution",
+              "context": "增量 21,518.86 元中曝光量贡献 15,110.38 元（占 70.22%），CTR 微",
+              "note": "命中确定性账本 (lmdi_gmv.factors[0].contribution)"
+            },
+            {
+              "raw": "70.22%",
+              "value": 70.22,
+              "unit": "%",
+              "status": "VERIFIED",
+              "matched_path": "lmdi_gmv.factors[0].share_of_delta_pct",
+              "context": "元中曝光量贡献 15,110.38 元（占 70.22%），CTR 微拖累 -1,620",
+              "note": "命中确定性账本 (lmdi_gmv.factors[0].share_of_delta_pct)"
+            },
+            {
+              "raw": "-1,620.14元",
+              "value": -1620.14,
+              "unit": "元",
+              "status": "VERIFIED",
+              "matched_path": "lmdi_gmv.factors[1].contribution",
+              "context": "8 元（占 70.22%），CTR 微拖累 -1,620.14 元；加法利润拆解中 GMV 正向贡",
+              "note": "命中确定性账本 (lmdi_gmv.factors[1].contribution)"
+            },
+            {
+              "raw": "21,518.86元",
+              "value": 21518.86,
+              "unit": "元",
+              "status": "VERIFIED",
+              "matched_path": "headline.gmv_delta",
+              "context": "14 元；加法利润拆解中 GMV 正向贡献 21,518.86 元，被 COGS（-9,949.4",
+              "note": "命中确定性账本 (headline.gmv_delta)"
+            },
+            {
+              "raw": "-9,949.45元",
+              "value": -9949.45,
+              "unit": "元",
+              "status": "VERIFIED",
+              "matched_path": "additive_profit.components[1].raw_delta",
+              "context": "贡献 21,518.86 元，被 COGS（-9,949.45 元）、投放消耗（-3,422.86",
+              "note": "命中确定性账本 (additive_profit.components[1].raw_delta)"
+            },
+            {
+              "raw": "-3,422.86元",
+              "value": -3422.86,
+              "unit": "元",
+              "status": "VERIFIED",
+              "matched_path": "additive_profit.components[4].raw_delta",
+              "context": "OGS（-9,949.45 元）、投放消耗（-3,422.86 元）等成本项部分抵消，净增 6,2",
+              "note": "命中确定性账本 (additive_profit.components[4].raw_delta)"
+            },
+            {
+              "raw": "6,267.07元",
+              "value": 6267.07,
+              "unit": "元",
+              "status": "VERIFIED",
+              "matched_path": "headline.profit_delta",
+              "context": ",422.86 元）等成本项部分抵消，净增 6,267.07 元。Kitagawa 显示渠道/品",
+              "note": "命中确定性账本 (headline.profit_delta)"
+            },
+            {
+              "raw": "0.08pp",
+              "value": 0.08,
+              "unit": "pp",
+              "status": "VERIFIED",
+              "matched_path": "headline.pay_cvr_delta_pp",
+              "context": "提升以 rate effect 为主（渠道 0.08pp）。 动作：维持当前投放节奏，关",
+              "note": "命中确定性账本 (headline.pay_cvr_delta_pp)"
+            },
+            {
+              "raw": "4.17",
+              "value": 4.17,
+              "unit": "",
+              "status": "VERIFIED",
+              "matched_path": "headline.discount_wan",
+              "context": "驱动增长的边际 ROI；对抖音直播（ROI 4.17）与小红书种草（ROI 3.27",
+              "note": "命中确定性账本 (headline.discount_wan)"
+            },
+            {
+              "raw": "3.27",
+              "value": 3.27,
+              "unit": "",
+              "status": "VERIFIED",
+              "matched_path": "additive_profit.components[4].pct_change",
+              "context": "播（ROI 4.17）与小红书种草（ROI 3.27）做小额效率优化，无需启动异动预",
+              "note": "命中确定性账本 (additive_profit.components[4].pct_change)"
+            }
+          ]
+        }
+      }
+    }
+  ]
+}

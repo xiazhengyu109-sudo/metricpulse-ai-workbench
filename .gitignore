@@ -1,0 +1,19 @@
+# Python & Node artifacts
+__pycache__/
+*.pyc
+.venv/
+web/node_modules/
+web/dist/
+*.tsbuildinfo
+.DS_Store
+
+# Security & Local Privacy Guardrails
+.env
+.env.*
+eval/eval_raw_progress.jsonl
+docs/04_interview_qa_8_questions.md
+docs/*.docx
+
+# Large raw backups (browser uses compact zero-loss JSON in web/src/data/)
+data/olist_cube_category_ai.json
+data/olist_cube_state_delay.json
